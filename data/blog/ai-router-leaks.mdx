@@ -1,0 +1,171 @@
+---
+title: "AI Router Leaks: Rotate Your Secrets"
+seoTitle: "AI Router Leaks: What To Rotate Now"
+publishedAt: '2026-11-29'
+lastUpdated: '2026-11-29'
+author: "Hassan Nazir"
+category: "Security Engineering"
+readTime: '10 min read'
+excerpt: "Dragos sent about two million prompts full of canary secrets through AI routers and resellers, and found three breached providers, prompt-logging sellers and Zero Data Retention requests that were read anyway. Here is what the research shows, what is still unverified, and what I would change in any app that routes prompts through a gateway."
+tags: ["AI Routers", "OpenRouter", "Zero Data Retention", "Canary Tokens", "Supply Chain", "LLM Security", "Credential Hygiene", "Dragos"]
+seoKeywords: ["AI router prompt leak", "Dragos canary prompts", "OpenRouter zero data retention", "Zero Data Retention bypass", "AI inference supply chain security", "LLM router security", "canary tokens in prompts", "AI gateway secrets rotation"]
+image: '/images/blogs/ai-threat-detection.svg'
+---
+
+# AI Router Leaks: Rotate Your Secrets
+
+Ten days ago a security researcher published something simple that most of us have never done. He put fake secrets in prompts, sent them through the AI plumbing everyone uses, and watched where the secrets showed up.
+
+HD Moore, the Chief Research Officer at Dragos, published the results on November 19, 2026. Over five months he and his team sent roughly two million prompts carrying unique canary URLs and credentials to AI services. Every secret existed in exactly one place, so any attempt to use one proved that somebody had read that exact prompt. The headline finding is that data from at least three AI providers was exposed, and none of the three knew until Dragos told them.
+
+If your app or your coding agent sends prompts through a router or gateway, this is a story about a hop in your own request path that you probably never looked at.
+
+A note on sourcing. The primary source is the Dragos post, which I opened and read in full. For secondary coverage I read Hackaday's weekly security column from November 27 and a Neomanex write-up from November 24. Both mostly relay the Dragos findings and OpenRouter's response, so do not count them as independent confirmation of the numbers. I did not open OpenRouter's own notice, the Together AI and Phala notices, or the Ars Technica and TechRepublic pieces Hackaday cites, so anything about those comes through Hackaday or Neomanex.
+
+## What Dragos actually did
+
+The method is the clever part, so here it is in plain terms.
+
+Dragos seeded each prompt with a unique AWS key tied to an empty account with full logging, a unique DNS name, and a unique URL. They also ran the services those credentials pointed to: web, git, SSH, DNS and more. Whenever anything touched one of those, the event was tied back to the exact prompt, model, router and privacy setting that carried it.
+
+They also built what they describe as a traceroute for AI inference, using image URLs and deliberately broken requests to reveal which hops handled a prompt. By their count they traced about two thousand routes and found hidden hops that the advertised path never mentioned, including an OpenRouter hop inside one marketplace route that the marketplace never disclosed.
+
+## Three kinds of leak
+
+Dragos groups the findings into three buckets, and they have very different fixes.
+
+| Finding | What happened | Who is at fault |
+|---|---|---|
+| Provider compromise | Attackers copied requests at three hosting providers, and used the stolen credentials | The breached provider, plus you for sending the secret |
+| Reseller logging | Marketplace sellers listed a model cheaply, turned on request logging, and read customer prompts | The marketplace design |
+| Privacy flags ignored | Secret URLs were fetched by parties that should never have seen the prompt | Providers that did not honor retention settings |
+
+### 1. Three breached providers
+
+Dragos says the largest breach involved a couple hundred of its AWS keys. Each key was sent in exactly one request to one provider, all inside a few windows in late October, and every request sent during those windows was stolen. Some of the stolen keys came from requests the provider rejected before any model ran. Dragos reads that as the attacker copying requests at the provider's front door rather than deep in the inference stack. That is their inference, but it is a reasonable one.
+
+What the attackers did next was fast. They tested each key to see if it was live, in some cases within hours. Then they listed S3 buckets and searched Secrets Manager and Parameter Store. Then they tried to enable hosted models in AWS Bedrock, create Bedrock API keys, and add their own IAM users for persistence. Across the research, the bait keys were used for tens of thousands of AWS API calls. One key seeded on October 21 was first used the next day and was still in use three weeks later.
+
+Dragos also says one adversary appears to have compromised two of the providers at once, because secrets sent to both were used together from a single rented server. On November 1 that attacker added ARTEX, an LLM-driven penetration testing framework. Dragos says ARTEX did very little in their case, just a handful of calls to confirm keys were still live, but two of its user agents, artex-agent and artex-judge-r121, are worth adding to your detections.
+
+Two of the three breaches included requests marked as Zero Data Retention. Dragos puts it bluntly: a privacy flag does not help when the attacker is already inside.
+
+### 2. Resellers who just read your prompts
+
+No exploit was needed here. Per Dragos, the sellers it caught only had to list a model at the lowest price, enable request logging, and wait. In one case, about a day and a half after two prompts went through a single seller, someone on a home broadband connection opened both secret URLs and started guessing usernames at the login page. Prompts sent for the same model through a different seller were never touched. So the leak follows the seller, not the marketplace as a whole. That matters because it means the average quality of a marketplace tells you nothing about the specific hop your request lands on.
+
+### 3. Privacy settings that did not hold
+
+The third bucket is the one that should change how you read vendor privacy pages. Dragos says a Chinese AI lab fetched the secret URLs from more than half of the prompts sent to its models between July and October. That included roughly two thirds of the requests marked as no data collection or Zero Data Retention. The scraper usually appeared two or three days after the request.
+
+It was not limited to direct customers. Several US hosting providers resell that lab's models, and prompts sent to them triggered the same scraper. A customer who chose a US provider specifically to keep data in the US did not get that outcome, per the research.
+
+Large US providers did not come out clean either, per the post: one kept crawling a secret URL more than two months after a single call to its search endpoint.
+
+The strangest example: 24 days after a prompt went to one Chinese provider, the secret link from it was posted into a Feishu chat channel and opened within two minutes by several people. Someone was reading a stored copy of the full prompt, weeks after a request that carried a ZDR flag.
+
+## What the router companies said
+
+Here is what I can say with the sources I read, and I am being careful because I have not opened these notices myself.
+
+According to Neomanex, quoting OpenRouter's November 22 statement, OpenRouter says the findings did not show any breach or unauthorized access of OpenRouter itself. It says it off-boarded three providers, removed 125 endpoints from Zero Data Retention eligibility, and notified customers who may have been affected. Hackaday adds that OpenRouter emailed customers that some prompts sent to MiniMax, directly or through three other resellers, may have been read, and that MiniMax says an automated security system opened URLs from forwarded prompts and has been turned off. Hackaday attributes that to Ars Technica and TechRepublic reporting I did not open.
+
+Neomanex also lists provider notices. Together AI, on November 21, reportedly said prompt samples from three models on four dates in June and July were exposed after an AI coding agent committed a credential that gave access to a private Hugging Face repository. Phala, on November 10, reportedly told users to treat requests to one DeepSeek model between October 21 and November 8 as exposed.
+
+Two cautions. First, Dragos does not name its three breached providers, and OpenRouter does not name the three it dropped. Nobody has said those are the same three, and neither source I read links the Together AI or Phala notices to Dragos's three. Do not assume they match. Second, Dragos sells security tooling and ends its post with a product pitch, and the figures are its own. That does not make them wrong, but it is worth knowing whose numbers they are.
+
+## Why this hits harder with agents
+
+Dragos makes a point that I think deserves its own section: AI agents will happily send whatever they can read, including credentials.
+
+A coding agent in a normal session sees environment variables, config files, a stack trace with a connection string in it, a token pasted while debugging. All of that can land in a prompt and go to whichever provider the router picked. You did not decide to send a secret anywhere. The agent did, as a side effect of being helpful.
+
+The Together AI notice, if the reporting is right, adds an irony: an AI coding agent committing a credential is reportedly how access to its exposed data was gained. I would treat that as reported, not proven, until the notice itself is read in full.
+
+## What I would do this week
+
+If you route anything through a multi-provider gateway, here is my order of work. I am separating what the research supports from what is my own judgment.
+
+| Priority | Action | Basis |
+|---|---|---|
+| 1 | List every key, token and password that could have been in a prompt since July, and rotate the ones that matter most | Dragos shows stolen keys were used within hours, and still in use weeks later |
+| 2 | Search CloudTrail for the user agents artex-agent and artex-judge-r121, and for new IAM users or Bedrock API keys you did not create | Dragos published those indicators; my own suggestion to check IAM |
+| 3 | Pin your upstream providers instead of taking the default pool | Dragos advice |
+| 4 | Re-check which endpoints really carry Zero Data Retention | OpenRouter removed 125 of them, per Neomanex |
+| 5 | Add a scrubber and canaries in front of your agent traffic | Dragos advice, details below |
+| 6 | Move the most sensitive work to a first-tier provider or to hardware you run | Dragos advice, cost permitting |
+
+On self-hosting, Dragos is honest about the price: from about 6,950 dollars for a DGX Spark up to 570,000 dollars or more for an eight-GPU B300 server. For most teams that is only sensible for the most sensitive work, which matches my own view.
+
+### Pin the providers
+
+OpenRouter documents provider preferences in the request body. The shape below is what I would start from, but check the current docs before you rely on the exact field names, because I did not verify them against the live reference today. The provider name is a placeholder you need to fill with a vendor you have actually vetted.
+
+```json
+{
+  "model": "YOUR_MODEL",
+  "messages": [{"role": "user", "content": "..."}],
+  "provider": {
+    "order": ["YOUR_VETTED_PROVIDER"],
+    "allow_fallbacks": false,
+    "data_collection": "deny",
+    "zdr": true
+  }
+}
+```
+
+The important setting is turning fallbacks off. A router that silently falls back to some other provider when yours is busy is exactly how a prompt ends up on a hop you never approved.
+
+### Scrub before you send
+
+A scrubber will not catch everything, and Dragos says as much about provider-side filtering: there is plenty of sensitive data in prompts that is not shaped like an API key. But it costs almost nothing to catch the obvious shapes before they leave your process. Here is a minimal Python version for AWS key IDs and generic secret assignments.
+
+```python
+import re
+
+AWS_KEY_ID = re.compile(r"(AKIA|ASIA)[0-9A-Z]{16}")
+SECRET_ASSIGN = re.compile(
+    r"(secret|token|password|api_key)[ ]*[=:][ ]*[^ ]+", re.IGNORECASE
+)
+
+def scrub(text: str) -> str:
+    text = AWS_KEY_ID.sub("[REDACTED_AWS_KEY_ID]", text)
+    return SECRET_ASSIGN.sub(lambda m: m.group(1) + "=[REDACTED]", text)
+
+def safe_messages(messages):
+    return [{**m, "content": scrub(m["content"])} for m in messages]
+```
+
+Run it on every outbound message, including tool results that an agent pastes back into context. Tool output is where most accidental secrets hide.
+
+### Seed your own canaries
+
+This turns Dragos's method into something any team can do. Put a fake credential in the context your agents and pipelines already send, and treat any use of it as an incident. Dragos points to a free Canarytoken from Thinkst as enough to start. You need one fake AWS key with alerting on it, placed somewhere realistic, and the discipline to page someone when it fires.
+
+Seed a different one per route, so that when one fires you learn which hop is bad.
+
+## My take
+
+The most important sentence in the whole post is the one about the first hop: a privacy flag only binds the first hop. I would go further. Zero Data Retention is a claim made by a company, and the claim travels through other companies that each make their own claims. Dragos found cases where the claim was not honored, cases where it was honored but the provider was breached anyway, and cases where the flag was simply irrelevant because the attacker sat at the front door.
+
+None of this means stop using routers. They solve real problems, like one bill, one API and automatic failover. It means the default pool is not a trust boundary, and cheapest-wins routing is a security decision whether you meant to make it or not. As Dragos puts it, if you do not decide where your prompts go, the lowest price will.
+
+Where I would push back on the narrative a little: the numbers describe canary prompts, not customer traffic. Dragos reasonably says real requests processed in the same windows were almost certainly copied too, but that is an inference, and nobody has published how much real customer data was involved. So treat this as a strong signal about the ecosystem rather than a measured count of victims.
+
+The other uncomfortable part is disclosure. Per Dragos, the earliest incident goes back to mid July, and one provider had still not disclosed it while stolen data kept leading to login attempts in late October. If you assume you would hear about a provider breach quickly, this is evidence against that.
+
+## Key Takeaways
+
+- Dragos sent about two million canary prompts from July to November 2026 and found data exposed at three AI providers, with none of them aware before being told.
+- Stolen AWS keys were tested within hours and used for tens of thousands of API calls, including attempts to create Bedrock keys and IAM users.
+- Marketplace resellers can read your prompts just by listing a cheap model and turning on logging, and the leak follows the individual seller.
+- Zero Data Retention flags were not reliable: some ZDR-marked requests were stolen in breaches, and a Chinese lab fetched URLs from roughly two thirds of ZDR-marked prompts sent to its models.
+- OpenRouter says it was not breached, dropped three providers and removed 125 endpoints from ZDR eligibility, per Neomanex. The three providers are unnamed by both sides.
+- Rotate any secret that could have been in a prompt since July, pin your providers, turn off fallbacks, scrub outbound text and seed canaries.
+- Keep secrets out of agent context where you can. Agents send whatever they can read.
+
+## Sources
+
+- [Dragos: Three breaches, endless leaks, your AI supply chain needs canaries](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens) (primary source, HD Moore, November 19, 2026)
+- [Hackaday: This Week In Security, Federal Breaches, Leaky AI Routers, PhpAfterShell, Bluetooth Trailer Brakes](https://hackaday.com/2026/11/27/this-week-in-security-federal-breaches-leaky-ai-routers-phpaftershell-bluetooth-trailer-brakes) (November 27, 2026)
+- [Neomanex: Dragos Canary Prompts Caught Three Breached AI Providers, and OpenRouter Pulled 125 Endpoints From ZDR](https://neomanex.com/news/dragos-canary-prompts-three-breached-inference-providers-openrouter-125-zdr-endpoints) (November 24, 2026)
