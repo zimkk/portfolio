@@ -1,0 +1,165 @@
+---
+title: "Gemini 4 API Prices Just Doubled"
+seoTitle: "Gemini 4 API Price Doubling: What To Do"
+publishedAt: '2026-12-02'
+lastUpdated: '2026-12-02'
+author: "Hassan Nazir"
+category: "AI News"
+readTime: '10 min read'
+excerpt: "The Gemini 4 Argon introductory rates ended on November 30, so standard API prices went from 2 and 10 dollars per million tokens to 4 and 20 on December 1. Here is what changed, what is still unverified, what it does to a real bill, and what I would change in an app that calls Gemini."
+tags: ["Gemini 4", "Google Gemini", "LLM Pricing", "AI Costs", "Gemini API", "Cost Optimization", "AI News"]
+seoKeywords: ["Gemini 4 API price increase", "Gemini 4 Argon pricing", "Gemini 4 Carbon pricing", "Gemini API price doubling December 2026", "LLM API cost optimization", "Gemini batch pricing", "Gemini vs Claude Opus 5.5 cost", "AI API budget"]
+image: '/images/blogs/ai-news-roundup-oct-2026.svg'
+---
+
+# Gemini 4 API Prices Just Doubled
+
+Yesterday was the first of December, which means a lot of teams quietly got a bigger invoice waiting for them. The introductory rates on Google's Gemini 4 Argon API ended on November 30, and from December 1 the standard rates are double what they were. Input went from 2 dollars to 4 dollars per million tokens. Output went from 10 dollars to 20 dollars.
+
+This was not a surprise attack. The doubling was written into the launch terms back in October. But "documented in October" and "someone on your team actually put it in the budget" are two very different things, and I would bet a fair number of apps shipped on the cheap rate and never looked again.
+
+A note on sourcing before I go further. Google's own pricing page is the primary source for all of this, and I could not open it from my tooling today, so I have not read it myself. Everything below comes from secondary coverage that quotes or reproduces it: eWeek, International Business Times Singapore, BuildMVPFast, FourWeekMBA and Licenseware. Several of those are vendor or calculator blogs, and they mostly repeat the same handful of numbers. They agree with each other on the core change, which is reassuring, but please check the live pricing page before you plan a budget around my tables.
+
+## What actually changed
+
+The core change is simple. Argon launched with an introductory price, and the introductory period had an end date.
+
+| Tier, per million tokens | Through Nov 30 | From Dec 1 |
+|---|---|---|
+| Standard input | 2 dollars | 4 dollars |
+| Standard output (thinking tokens included) | 10 dollars | 20 dollars |
+| Cached input | 0.10 dollars | 0.20 dollars |
+| Batch and Flex input | 1 dollar | 2 dollars |
+| Batch and Flex output | 5 dollars | 10 dollars |
+| Priority input | 3.60 dollars | 7.20 dollars |
+| Priority output | 18 dollars | 36 dollars |
+
+Every line doubled. That includes the discounted tiers, so Batch is still half of Standard, it is just half of a bigger number now.
+
+The Google quote that IBTimes Singapore reproduced from the Gemini API docs back on October 14 says the model was available at the introductory price of 2 and 10 dollars, with 4 and 20 dollars thereafter. So the end date was public from day one. That is worth remembering when you read angry posts about a surprise hike. It was a promo, and the promo ended.
+
+A few other details from BuildMVPFast's October breakdown are worth knowing because they change how you optimize:
+
+- Thinking tokens are billed at the output rate, so long reasoning passes are the expensive part of a bill.
+- Only implicit caching is offered, which means Google decides what gets cached, not you.
+- There is no long context surcharge. A huge prompt costs the same per token as a small one.
+- Argon is not on the free tier.
+
+## What about Carbon
+
+Gemini 4 Carbon is the bigger reasoning sibling. eWeek reported on November 11 that Carbon opened to paying developers and enterprises on November 10, after an earlier release on October 28 to selected cybersecurity defenders. According to that piece its per token rates match Argon's, with the same November 30 end date for the intro price.
+
+I need to flag a source mismatch here. The Licenseware table I read lists only Argon for the December 1 change, while eWeek and a DEV Community post both describe Carbon and Argon moving together. I cannot tell you from my sources which of those is more precise, so treat Carbon's exact schedule as something to confirm on Google's page.
+
+The same Licenseware piece says Gemini 3.8 Flash and 3.6 Flash double on January 1, 2027, with input going from 0.75 to 1.50 dollars and output from 3.75 to 7.50 dollars per million tokens. That one rests on a single vendor blog that said it was reading Google's page as of October 23, so I would call it unverified until you see it on the page yourself. If it is true, the cheap workhorse models are about to get the same treatment, and the standard advice to just fall back to Flash gets a lot less comforting in a month.
+
+## What this does to a real bill
+
+Per token numbers are abstract. Here is the arithmetic on a workload, using Google's published standard rates as the sources report them.
+
+eWeek used a simple example: 10 million input tokens and 1 million output tokens. That costs 30 dollars at the old rates and 60 dollars at the new ones. Same tokens, double the money.
+
+Now an invented but realistic agent task, so you can see where the real pain sits. Say a task sends 50,000 input tokens and gets 20,000 output tokens back, thinking included. This is my own illustration, not a measured workload.
+
+| Item | Old rate | New rate |
+|---|---|---|
+| 50,000 input tokens | 0.10 dollars | 0.20 dollars |
+| 20,000 output tokens | 0.20 dollars | 0.40 dollars |
+| One task | 0.30 dollars | 0.60 dollars |
+| 100,000 tasks a month | 30,000 dollars | 60,000 dollars |
+
+Look at where the money goes. In that example two thirds of the cost is output, and most of the output is reasoning you never see. That is the line to attack first.
+
+### Per task cost versus per token cost
+
+There is a second effect that matters more for people comparing vendors. FourWeekMBA took Artificial Analysis leaderboard data from November 15 and worked out that Gemini 4 Carbon cost about 5.48 dollars per index task at the old prices, against 10.04 dollars for Claude Opus 5.5. That is roughly 45 percent cheaper per task. After the doubling, the same arithmetic gives 10.96 dollars for Carbon, which is about 9 percent more than Opus 5.5.
+
+Two caveats on that. The 10.96 figure is FourWeekMBA's own multiplication, not an Artificial Analysis number, and it assumes Carbon uses the same number of tokens per task after the change. And the IBTimes piece lists Opus 5.5 at 4 and 20 dollars, the same as Argon's new rates, so on a per token basis the two now sit on top of each other.
+
+I think the takeaway is stronger than the exact percentage. For a few weeks Gemini 4 looked like the cost leader among top tier models. After December 1 that argument is mostly gone, and the choice goes back to quality, latency and how well the model fits your task. If you picked Gemini mainly because it was cheap, you should re-run that decision with the new numbers.
+
+## How I would respond this week
+
+None of this needs panic. It needs an afternoon of work.
+
+### 1. Find out what you actually spend
+
+Pull your last month of usage and split it into input tokens, cached input tokens and output tokens per feature. If you only track requests, you cannot answer the question. The thing to compute is cost per successful task, because that is the number that survives a price change and a model swap.
+
+### 2. Move everything that can wait to Batch
+
+Evals, nightly summaries, backfills, embeddings style bulk jobs and report generation do not need an answer in two seconds. Batch and Flex are half the Standard rate according to BuildMVPFast. After the change that is 2 and 10 dollars, which is exactly what Standard cost last month. You can erase the increase for those jobs by changing a flag.
+
+### 3. Control the thinking budget
+
+Since thinking is billed as output, the reasoning level is a cost dial. Default to a low or medium level and raise it only for the steps where quality actually drops. Cap output tokens per call too. Plenty of agent loops let the model ramble because nobody set a ceiling.
+
+### 4. Split the work between models
+
+Use the expensive model for the hard reasoning step and a cheaper one for the high volume, boring calls like classification, extraction and routing. This is the oldest trick in the book and it keeps working. Just be aware that if the January 1 Flash change is real, the cheap tier is also getting pricier.
+
+### 5. Make your own caching explicit
+
+With only implicit caching on offer, you do not control what gets reused. You can still help it by keeping the stable part of your prompt, the system message and tool definitions, at the front and byte for byte identical across calls. Put the changing user content at the end. It costs nothing and it raises the chance that Google's cache does you a favor.
+
+### 6. Put a spend alarm on it
+
+Set a budget alert at the project level in your Google Cloud billing. If you run an agent in a loop, also add an in app limit on tokens per run. A runaway loop on a doubled rate is a bad surprise.
+
+Here is a tiny cost calculator I would keep in a repo, so the rates live in one place and changing them is a one line edit. The rates below are the numbers reported by the sources above, so verify them against the live page before you trust the output.
+
+```python
+# Rates in USD per million tokens, as reported by secondary sources.
+# Verify against the official Gemini API pricing page before relying on this.
+RATES = {
+    "standard": {"input": 4.00, "cached": 0.20, "output": 20.00},
+    "batch":    {"input": 2.00, "cached": 0.20, "output": 10.00},
+    "priority": {"input": 7.20, "cached": 0.20, "output": 36.00},
+}
+
+def task_cost(tier, input_tokens, output_tokens, cached_tokens=0):
+    r = RATES[tier]
+    fresh = input_tokens - cached_tokens
+    return (
+        fresh * r["input"]
+        + cached_tokens * r["cached"]
+        + output_tokens * r["output"]
+    ) / 1_000_000
+
+# My illustration: 50k in, 20k out
+print(round(task_cost("standard", 50_000, 20_000), 4))  # 0.6
+print(round(task_cost("batch", 50_000, 20_000), 4))     # 0.3
+```
+
+One thing I left alone on purpose: the batch cached rate. The sources I read do not say whether Batch has its own cached price, so I reused the standard one as a placeholder. Fix that line once you check the page.
+
+## My take
+
+I do not think Google did anything wrong here. An introductory price with a published end date is a normal launch tactic, and it was in the docs from October. If your bill doubled, the lesson is about planning, not betrayal.
+
+What I do find interesting is the pattern. Frontier labs launch a model cheap, collect usage, then move to the real rate once people have built on it. That means a price you see in the first month is a marketing number, and your architecture should assume the second month's price. I would budget any new model at roughly double its launch rate unless the docs say otherwise, and I would be happy to be wrong in the cheaper direction.
+
+The other lesson is about lock in. If your code calls one vendor's SDK directly in forty places, a price move is a crisis. If you have a thin model layer, a price move is a config change and a benchmark run. The teams that handle December 1 calmly are the ones that can swap a model in an afternoon and prove the quality held, using their own evals instead of a leaderboard.
+
+Where I would push back on the doom a bit: doubled per token pricing does not mean doubled bills if you were wasteful before, and most apps were. Unbounded thinking, huge prompts resent on every turn and no batching are all fixable. Treat the increase as a nudge to clean up. For many teams a week of optimization claws back much of the extra cost.
+
+And a caution for the other direction. Do not assume this is the last move. The Flash change, if confirmed, lands in a month, and Google is not the only vendor with promo rates in the wild. A scheduled price increase is public information, so read the footnotes on every model you depend on and put the dates in a calendar.
+
+## Key Takeaways
+
+- Gemini 4 Argon introductory rates ended on November 30, and from December 1 standard prices are 4 dollars per million input tokens and 20 dollars per million output tokens, double the earlier 2 and 10.
+- Every tier doubled, including Batch, Flex, Priority and cached input, so the relative discounts stayed the same.
+- Thinking tokens bill as output, so reasoning heavy tasks feel the increase most.
+- By one secondary source's arithmetic, Gemini 4 Carbon went from about 45 percent cheaper than Claude Opus 5.5 per task to about 9 percent more expensive. That is a derived figure, not an official one.
+- A reported January 1, 2027 doubling of Gemini 3.8 Flash and 3.6 Flash comes from a single vendor blog and is unverified.
+- Move deferrable work to Batch, cap thinking and output tokens, split work across model sizes, and track cost per successful task.
+- Budget new models at their post promo price from day one.
+
+## Sources
+
+- [Google: Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) (primary source, not opened by me, verify before budgeting)
+- [eWeek: Google Opens Gemini 4 Carbon to Businesses, but API Prices Double Dec. 1](https://www.eweek.com/news/google-gemini-4-carbon-api-pricing/) (November 11, 2026)
+- [IBTimes Singapore: Google Gemini 4 Argon's Introductory Deal Ends Soon](https://www.ibtimes.sg/A000Ojt) (October 14, 2026)
+- [BuildMVPFast: Gemini 4 Argon Pricing Doubles December 1](https://www.buildmvpfast.com/blog/gemini-4-argon-pricing-intro-rates-2026) (October 24, 2026)
+- [FourWeekMBA: Gemini 4 Carbon Doubles to 10.96 a Task, Above Opus 5.5](https://fourweekmba.com/ai-gemini-4-carbon-doubles-to-10-96-a-task-above-opus-5-5/) (derived from Artificial Analysis data of November 15, 2026)
+- [Licenseware: Gemini API Price Increase December 2026](https://licenseware.io/gemini-api-price-increase-december-2026/) (November 2, 2026, vendor blog, Flash dates unverified)
