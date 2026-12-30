@@ -162,7 +162,7 @@
       "displayName": "Field notes",
       "type": "text/html",
       "url": "https://hassannazir.dev/blogs",
-      "description": "75 long-form technical field notes on applied AI, agents, RAG, automation and security.",
+      "description": "80 long-form technical field notes on applied AI, agents, RAG, automation and security.",
       "tags": [
         "writing",
         "blog"
@@ -192,7 +192,7 @@
       "displayName": "The Home Club",
       "type": "text/html",
       "url": "https://hassannazir.dev/work/the-home-club",
-      "description": "A sports platform that turns memberships, programmes and community into one clear journey.",
+      "description": "The website for a Chicago company that designs and installs golf simulators, putting greens and sports courts at home.",
       "tags": [
         "full-stack",
         "next.js",

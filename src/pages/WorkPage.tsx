@@ -1,6 +1,6 @@
 import SEOHead from '../components/ui/SEOHead';
-import { PageShell } from '../components/hn/chrome';
-import { BuildLogSection, CtaBand, MoreLink, PageHero, WorkSection } from '../components/hn/sections';
+import { PageShell } from '../components/site/chrome';
+import { Closing, PageHero, SampleBook, WorkSection } from '../components/site/sections';
 import { breadcrumbSchema, schemaIds, siteConfig } from '../config/metadata';
 import { projectPath, projects } from '../data/work';
 
@@ -33,16 +33,13 @@ export default function WorkPage() {
         image="/images/og/work.jpg"
         jsonLd={[schema, breadcrumbSchema([{ name: 'Home', url: siteConfig.url }, { name: 'Work', url }])]}
       />
-      <PageShell>
+      <PageShell closing={<Closing heading="Got something that should be on this page?" line="Tell me what it is, what it should do, and what it does instead." />}>
         <PageHero
           title="Products and code, running in production."
           lede={`${projects.length} projects. Live products people use, and public source you can read. Each has its own page.`}
-        >
-          <MoreLink to="/services">How I can help</MoreLink>
-        </PageHero>
+        />
         <WorkSection cta={false} />
-        <BuildLogSection />
-        <CtaBand heading="Got something that should be on this page?" line="Tell me what it is, what it should do, and what it does instead." />
+        <SampleBook />
       </PageShell>
     </>
   );

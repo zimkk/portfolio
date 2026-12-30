@@ -1,15 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import ResponsiveImage from '../components/ui/ResponsiveImage';
 import SEOHead from '../components/ui/SEOHead';
-import { PageShell, Reveal } from '../components/hn/chrome';
-import { CtaBand, RelatedPosts, RepoCard } from '../components/hn/sections';
-import { RepoGlyph, ServiceGlyph } from '../components/hn/graphics/glyphs';
-import Ico from '../components/hn/graphics/Ico';
+import { PageShell } from '../components/site/chrome';
+import { Closing, host, ProjectLinks, RelatedPosts, ServiceLinks } from '../components/site/sections';
+import { draftFor } from '../components/weave/drafts';
+import Swatch from '../components/weave/Swatch';
 import { breadcrumbSchema, schemaIds, siteConfig } from '../config/metadata';
-import { DISCIPLINE_LABEL, projectBySlug, projectPath, projects, relatedProjects, SERVICE_NAMES } from '../data/work';
+import { DISCIPLINE_LABEL, projectBySlug, projectPath, projects, relatedProjects } from '../data/work';
 import NotFoundPage from './NotFoundPage';
-
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 export default function ProjectPage() {
   const { slug } = useParams();
@@ -20,10 +19,11 @@ export default function ProjectPage() {
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
   const related = relatedProjects(project, 3);
+  const kind = project.kind === 'repo' ? 'Public source' : project.live ? 'Live product' : 'Product, currently offline';
   const url = `${siteConfig.url}${projectPath(project.slug)}`;
   const schema = {
     '@context': 'https://schema.org',
-    '@type': project.repo && !project.live ? 'SoftwareSourceCode' : 'CreativeWork',
+    '@type': project.repo ? 'SoftwareSourceCode' : 'CreativeWork',
     '@id': `${url}#work`,
     name: project.name,
     description: project.description,
@@ -43,76 +43,56 @@ export default function ProjectPage() {
         url={url}
         image={`/images/og/work-${project.slug}.jpg`}
         jsonLd={[schema, breadcrumbSchema([{ name: 'Home', url: siteConfig.url }, { name: 'Work', url: `${siteConfig.url}/work` }, { name: project.name, url }])]}
+        keywords={[project.name, ...project.stack]}
       />
-      <PageShell>
-        <section className="hn-page-hero hn-frame hn-project-hero" aria-labelledby="hn-project-title">
-          <div>
-            <Link to="/work" className="hn-crumb hn-mono"><ArrowLeft size={14} /> Work</Link>
-            <p className="hn-meta hn-mono"><span>{DISCIPLINE_LABEL[project.discipline]}</span><span>{project.kind === 'product' ? 'Live product' : 'Public source'}</span><span>{project.date}</span></p>
-            <h1 id="hn-project-title" className="hn-title">{project.name}</h1>
-            <p className="hn-lede">{project.summary}</p>
-            <div className="hn-hero-actions">
-              {project.live && <a href={project.live} target="_blank" rel="noopener noreferrer" className="hn-btn hn-btn-primary">Visit {host(project.live)} <ArrowUpRight size={16} /></a>}
-              {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer" className={project.live ? 'hn-link' : 'hn-btn hn-btn-primary'}>Read the source <ArrowUpRight size={16} /></a>}
-            </div>
-          </div>
-          <div aria-hidden="true">
-            {project.image ? (
-              <div className="hn-shot"><img src={project.image} width="720" height="450" alt="" /></div>
-            ) : (
-              <div className="hn-project-glyph">{project.glyph ? <RepoGlyph repo={project.glyph} /> : <Ico size={120} />}</div>
+      <PageShell closing={<Closing heading="Need something like this built?" line="Thirty minutes is usually enough to tell whether I am the right person for it." />}>
+        <article className="project wrap">
+          <header>
+            <Link to="/work" className="crumb">Work</Link>
+            <h1 className="page-title">{project.name}</h1>
+            <p className="lede">{project.summary}</p>
+            {(project.live || project.repo) && (
+              <div className="actions">
+                {project.live && <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn">Visit {host(project.live)} <ArrowUpRight size={17} aria-hidden="true" /></a>}
+                {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer" className={project.live ? 'more' : 'btn'}>Read the source <ArrowUpRight size={17} aria-hidden="true" /></a>}
+              </div>
             )}
-          </div>
-        </section>
-
-        <section className="hn-section hn-frame" aria-labelledby="hn-what-title">
-          <div className="hn-fit">
-            <Reveal>
-              <h2 id="hn-what-title" className="hn-sr">What it is</h2>
-              <p className="hn-project-desc">{project.description}</p>
-            </Reveal>
-            <div>
-              <ul>
-                {project.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <div className="hn-tech">{project.stack.map((item) => <span key={item} className="hn-chip">{item}</span>)}</div>
-            </div>
-          </div>
-        </section>
+          </header>
+          {project.image ? (
+            <ResponsiveImage src={project.image} alt={`${project.name} home page`} sizes="(max-width: 860px) 100vw, 800px" loading="eager" fetchPriority="high" className="project-shot" />
+          ) : (
+            <figure className="project-cloth">
+              <Swatch slug={project.slug} pitch={9} className="is-pinked" />
+              <figcaption>{draftFor(project.slug).note}</figcaption>
+            </figure>
+          )}
+          <p className="project-text">{project.description}</p>
+          <dl className="facts">
+            <div><dt>Kind</dt><dd>{kind}, {DISCIPLINE_LABEL[project.discipline]}</dd></div>
+            {project.date !== 'Live' && project.date !== 'Offline' && <div><dt>Started</dt><dd>{project.date}</dd></div>}
+            <div><dt>Worth knowing</dt><dd><ul>{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+            <div><dt>Built with</dt><dd>{project.stack.join(', ')}</dd></div>
+          </dl>
+        </article>
 
         {project.services.length > 0 && (
-          <section className="hn-section hn-frame" aria-labelledby="hn-fits-title">
-            <div className="hn-head"><h2 id="hn-fits-title" className="hn-title-sm">The kind of engagement this came from.</h2></div>
-            <div className="hn-related">
-              {project.services.map((service) => (
-                <Link key={service} to={`/services/${service}`}>
-                  <ServiceGlyph slug={service} className="" />
-                  <span>{SERVICE_NAMES[service]}</span>
-                </Link>
-              ))}
-            </div>
+          <section className="section wrap" aria-labelledby="fits-title">
+            <h2 id="fits-title" className="subtitle">The kind of engagement this came from</h2>
+            <ServiceLinks slugs={project.services} />
           </section>
         )}
-
         {related.length > 0 && (
-          <section className="hn-section hn-frame" aria-labelledby="hn-related-title">
-            <div className="hn-head"><h2 id="hn-related-title" className="hn-title-sm">Related work</h2></div>
-            <div className="hn-repos">
-              {related.map((item) => <RepoCard key={item.slug} project={item} />)}
-            </div>
+          <section className="section wrap" aria-labelledby="related-title">
+            <h2 id="related-title" className="subtitle">Related work</h2>
+            <ProjectLinks items={related} />
           </section>
         )}
-
         <RelatedPosts keywords={project.keywords} />
 
-        <nav className="hn-frame hn-pager" aria-label="More projects">
-          <Link to={projectPath(prev.slug)}><span className="hn-mono"><ArrowLeft size={13} /> Previous</span><b>{prev.name}</b></Link>
-          <Link to={projectPath(next.slug)} className="is-next"><span className="hn-mono">Next <ArrowRight size={13} /></span><b>{next.name}</b></Link>
+        <nav className="pager wrap" aria-label="More projects">
+          <Link to={projectPath(prev.slug)}><span>Previous</span>{prev.name}</Link>
+          <Link to={projectPath(next.slug)}><span>Next</span>{next.name}</Link>
         </nav>
-
-        <CtaBand heading="Need something like this built?" line="Thirty minutes is usually enough to tell whether I am the right person for it." />
       </PageShell>
     </>
   );

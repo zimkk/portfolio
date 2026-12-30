@@ -4,7 +4,7 @@
   <subtitle>Technical field guides, production architectures, and deep dives on Forward Deployed Engineering, AI automations, agentic systems, security, and full-stack software development.</subtitle>
   <link href="https://hassannazir.dev/blogs" />
   <link href="https://hassannazir.dev/atom.xml" rel="self" type="application/atom+xml" />
-  <updated>2026-11-24T20:14:44.768Z</updated>
+  <updated>2026-12-30T02:28:51.280Z</updated>
   <id>https://hassannazir.dev/blogs</id>
   <author>
     <name>Hassan Nazir</name>
@@ -12,6 +12,46 @@
     <uri>https://hassannazir.dev</uri>
   </author>
   
+  <entry>
+    <title>DoorDash AI Breach: What It Means</title>
+    <link href="https://hassannazir.dev/blogs/doordash-ai-breach" />
+    <id>https://hassannazir.dev/blogs/doordash-ai-breach</id>
+    <updated>2026-12-04T00:00:00.000Z</updated>
+    <summary>DoorDash says attackers used automated AI tools to pull customer contact data between October 22 and November 25. Here is what is confirmed, what nobody has shown yet, and what I would change in any app that exposes user records through an API.</summary>
+    <category term="Security Engineering" />
+  </entry>
+  <entry>
+    <title>Gemini 4 API Prices Just Doubled</title>
+    <link href="https://hassannazir.dev/blogs/gemini-4-pricing" />
+    <id>https://hassannazir.dev/blogs/gemini-4-pricing</id>
+    <updated>2026-12-02T00:00:00.000Z</updated>
+    <summary>The Gemini 4 Argon introductory rates ended on November 30, so standard API prices went from 2 and 10 dollars per million tokens to 4 and 20 on December 1. Here is what changed, what is still unverified, what it does to a real bill, and what I would change in an app that calls Gemini.</summary>
+    <category term="AI News" />
+  </entry>
+  <entry>
+    <title>AI Router Leaks: Rotate Your Secrets</title>
+    <link href="https://hassannazir.dev/blogs/ai-router-leaks" />
+    <id>https://hassannazir.dev/blogs/ai-router-leaks</id>
+    <updated>2026-11-29T00:00:00.000Z</updated>
+    <summary>Dragos sent about two million prompts full of canary secrets through AI routers and resellers, and found three breached providers, prompt-logging sellers and Zero Data Retention requests that were read anyway. Here is what the research shows, what is still unverified, and what I would change in any app that routes prompts through a gateway.</summary>
+    <category term="Security Engineering" />
+  </entry>
+  <entry>
+    <title>Check Point Management Servers Hit</title>
+    <link href="https://hassannazir.dev/blogs/checkpoint-gt13" />
+    <id>https://hassannazir.dev/blogs/checkpoint-gt13</id>
+    <updated>2026-11-27T00:00:00.000Z</updated>
+    <summary>GreyNoise says an unattributed actor called GT13 took over Check Point Security Management Servers at 22 organizations in 17 countries using a bug that was patched in July. Here is what was stolen, why the management plane is the crown jewel, what is still unverified about the AI angle, and the exact order I would work through this week.</summary>
+    <category term="Security Engineering" />
+  </entry>
+  <entry>
+    <title>1Password Breach: What Leaked</title>
+    <link href="https://hassannazir.dev/blogs/1password-breach" />
+    <id>https://hassannazir.dev/blogs/1password-breach</id>
+    <updated>2026-11-26T00:00:00.000Z</updated>
+    <summary>1Password says an attacker used a hijacked employee GitHub account to copy source code, reach CI/CD and pull account records for a subset of customers. Vaults were not touched. Here is what leaked, what is still unknown, why the code length change matters, and what your own GitHub and CI setup should learn from it.</summary>
+    <category term="Security Engineering" />
+  </entry>
   <entry>
     <title>Google's Exploit Agent: Patches Weaponized</title>
     <link href="https://hassannazir.dev/blogs/exploit-agent" />

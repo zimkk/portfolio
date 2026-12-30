@@ -1,6 +1,7 @@
 import SEOHead from '../components/ui/SEOHead';
-import { PageShell } from '../components/hn/chrome';
-import { CareerSection, CtaBand, MethodSection, MoreLink, PageHero, QUICK_ANSWERS, QuickAnswersSection, RangeSection, WhoSection } from '../components/hn/sections';
+import { PageShell } from '../components/site/chrome';
+import { CareerSection, Closing, MethodSection, PageHero, PortraitSection, QuickAnswersSection, StackSection } from '../components/site/sections';
+import answers from '../data/answers.json';
 import { breadcrumbSchema, schemaIds, siteConfig } from '../config/metadata';
 
 const url = `${siteConfig.url}/about`;
@@ -24,22 +25,19 @@ export default function AboutPage() {
         jsonLd={[
           schema,
           breadcrumbSchema([{ name: 'Home', url: siteConfig.url }, { name: 'About', url }]),
-          { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: QUICK_ANSWERS.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
+          { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: answers.items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
         ]}
       />
-      <PageShell>
+      <PageShell closing={<Closing heading="Sound like the person you need?" line="Thirty minutes is usually enough to tell whether I am the right person for it." />}>
         <PageHero
           title="QA, full-stack, architecture, AI. Same person."
           lede="I join teams with a complex operation and a deadline, and I stay accountable until the software behind it runs in production."
-        >
-          <MoreLink to="/work">See the work</MoreLink>
-        </PageHero>
-        <WhoSection />
-        <RangeSection />
-        <MethodSection />
+        />
+        <PortraitSection />
         <CareerSection />
+        <StackSection />
+        <MethodSection />
         <QuickAnswersSection />
-        <CtaBand heading="Sound like the person you need?" line="Thirty minutes is usually enough to tell whether I am the right person for it." />
       </PageShell>
     </>
   );

@@ -1,5 +1,89 @@
 [
   {
+    "title": "DoorDash AI Breach: What It Means",
+    "summary": "DoorDash says attackers used automated AI tools to pull customer contact data between October 22 and November 25. Here is what is confirmed, what nobody has shown yet, and what I would change in any app that exposes user records through an API.",
+    "tags": [
+      "DoorDash",
+      "Data Breach",
+      "AI Attacks",
+      "API Security",
+      "Rate Limiting",
+      "Detection Engineering",
+      "Incident Response",
+      "Security Engineering"
+    ],
+    "date": "2026-12-04",
+    "slug": "doordash-ai-breach",
+    "url": "/blogs/doordash-ai-breach"
+  },
+  {
+    "title": "Gemini 4 API Prices Just Doubled",
+    "summary": "The Gemini 4 Argon introductory rates ended on November 30, so standard API prices went from 2 and 10 dollars per million tokens to 4 and 20 on December 1. Here is what changed, what is still unverified, what it does to a real bill, and what I would change in an app that calls Gemini.",
+    "tags": [
+      "Gemini 4",
+      "Google Gemini",
+      "LLM Pricing",
+      "AI Costs",
+      "Gemini API",
+      "Cost Optimization",
+      "AI News"
+    ],
+    "date": "2026-12-02",
+    "slug": "gemini-4-pricing",
+    "url": "/blogs/gemini-4-pricing"
+  },
+  {
+    "title": "AI Router Leaks: Rotate Your Secrets",
+    "summary": "Dragos sent about two million prompts full of canary secrets through AI routers and resellers, and found three breached providers, prompt-logging sellers and Zero Data Retention requests that were read anyway. Here is what the research shows, what is still unverified, and what I would change in any app that routes prompts through a gateway.",
+    "tags": [
+      "AI Routers",
+      "OpenRouter",
+      "Zero Data Retention",
+      "Canary Tokens",
+      "Supply Chain",
+      "LLM Security",
+      "Credential Hygiene",
+      "Dragos"
+    ],
+    "date": "2026-11-29",
+    "slug": "ai-router-leaks",
+    "url": "/blogs/ai-router-leaks"
+  },
+  {
+    "title": "Check Point Management Servers Hit",
+    "summary": "GreyNoise says an unattributed actor called GT13 took over Check Point Security Management Servers at 22 organizations in 17 countries using a bug that was patched in July. Here is what was stolen, why the management plane is the crown jewel, what is still unverified about the AI angle, and the exact order I would work through this week.",
+    "tags": [
+      "Check Point",
+      "GreyNoise",
+      "CVE-2026-16232",
+      "Firewall Security",
+      "Management Plane",
+      "Incident Response",
+      "Patch Management",
+      "Threat Hunting"
+    ],
+    "date": "2026-11-27",
+    "slug": "checkpoint-gt13",
+    "url": "/blogs/checkpoint-gt13"
+  },
+  {
+    "title": "1Password Breach: What Leaked",
+    "summary": "1Password says an attacker used a hijacked employee GitHub account to copy source code, reach CI/CD and pull account records for a subset of customers. Vaults were not touched. Here is what leaked, what is still unknown, why the code length change matters, and what your own GitHub and CI setup should learn from it.",
+    "tags": [
+      "1Password",
+      "GitHub",
+      "CI/CD Security",
+      "Supply Chain",
+      "Incident Response",
+      "Phishing",
+      "Credential Hygiene",
+      "Developer Security"
+    ],
+    "date": "2026-11-26",
+    "slug": "1password-breach",
+    "url": "/blogs/1password-breach"
+  },
+  {
     "title": "Google's Exploit Agent: Patches Weaponized",
     "summary": "Google's threat intelligence team says it found a framework called exploit_agent that diffed patches, wrote exploits and ran them with no human in the loop. Here is what is confirmed, what is not, why the patch window just got shorter, and what I would change in a patch process this week.",
     "tags": [

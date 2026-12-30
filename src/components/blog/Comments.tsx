@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MessageSquare, Github, User, Send, CheckCircle2, Clock } from 'lucide-react';
 
 interface CommentsProps {
   slug: string;
@@ -11,7 +10,6 @@ interface LocalComment {
   email: string;
   content: string;
   createdAt: string;
-  avatarSeed: string;
 }
 
 export const Comments: React.FC<CommentsProps> = ({ slug }) => {
@@ -20,7 +18,6 @@ export const Comments: React.FC<CommentsProps> = ({ slug }) => {
   const [authorName, setAuthorName] = useState('');
   const [authorEmail, setAuthorEmail] = useState('');
   const [commentText, setCommentText] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const giscusContainerRef = useRef<HTMLDivElement>(null);
 
@@ -75,15 +72,12 @@ export const Comments: React.FC<CommentsProps> = ({ slug }) => {
     e.preventDefault();
     if (!authorName.trim() || !commentText.trim()) return;
 
-    setIsSubmitting(true);
-
     const newComment: LocalComment = {
       id: `comm_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
       author: authorName.trim(),
       email: authorEmail.trim(),
       content: commentText.trim(),
       createdAt: new Date().toISOString(),
-      avatarSeed: authorName.trim().charAt(0).toUpperCase(),
     };
 
     const updated = [newComment, ...comments];
@@ -95,7 +89,6 @@ export const Comments: React.FC<CommentsProps> = ({ slug }) => {
       console.warn('Could not save comment to local storage:', err);
     }
 
-    setIsSubmitting(false);
     setIsSuccess(true);
     setCommentText('');
 
@@ -120,192 +113,48 @@ export const Comments: React.FC<CommentsProps> = ({ slug }) => {
   };
 
   return (
-    <section className="mt-16 border-t border-[var(--line)] pt-10" id="comments">
-      {/* Header & Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h3 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--fg-3)]">
-            <MessageSquare className="h-4 w-4 text-[var(--accent-text)]" />
-            <span>Discussion &amp; Community Feedback</span>
-          </h3>
-          <p className="mt-1 text-xs text-[var(--fg-2)]">
-            Join the conversation. Choose your preferred way to comment:
-          </p>
-        </div>
-
-        {/* Dual Mode Switcher Tabs */}
-        <div className="inline-flex rounded-full bg-[var(--tint)] p-1 font-mono text-xs">
-          <button
-            type="button"
-            onClick={() => setCommentMode('guest')}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition ${
-              commentMode === 'guest'
-                ? 'bg-[var(--fg)] text-[var(--bg)]'
-                : 'text-[var(--fg-2)] hover:text-[var(--fg)]'
-            }`}
-          >
-            <User className="h-3.5 w-3.5" />
-            <span>Direct Comment</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setCommentMode('github')}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition ${
-              commentMode === 'github'
-                ? 'bg-[var(--fg)] text-[var(--bg)]'
-                : 'text-[var(--fg-2)] hover:text-[var(--fg)]'
-            }`}
-          >
-            <Github className="h-3.5 w-3.5" />
-            <span>GitHub Login</span>
-          </button>
+    <section className="comments" id="comments" aria-labelledby="comments-title">
+      <div className="comments-head">
+        <h2 id="comments-title" className="subtitle">Discuss this note</h2>
+        <div className="tabs">
+          <button type="button" aria-pressed={commentMode === 'guest'} onClick={() => setCommentMode('guest')}>Quick comment</button>
+          <button type="button" aria-pressed={commentMode === 'github'} onClick={() => setCommentMode('github')}>With GitHub</button>
         </div>
       </div>
 
-      {/* Mode 1: Direct / Guest Comment Form & Stream */}
-      {commentMode === 'guest' && (
-        <div className="space-y-8">
-          <form
-            onSubmit={handleGuestSubmit}
-            className="rounded-[22px] bg-[var(--tint)] p-5 sm:p-6"
-          >
-            <h4 className="text-base font-semibold text-[var(--fg)] mb-4">
-              Leave a response
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label
-                  htmlFor="comment-name"
-                  className="block font-mono text-xs font-medium text-[var(--fg-2)] mb-1.5"
-                >
-                  Name <span className="text-[var(--accent-text)]">*</span>
-                </label>
-                <input
-                  id="comment-name"
-                  type="text"
-                  required
-                  value={authorName}
-                  onChange={(e) => setAuthorName(e.target.value)}
-                  placeholder="e.g. Alex Chen"
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg-body)] placeholder-[var(--fg-3)] focus:border-[#2F5BFF] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="comment-email"
-                  className="block font-mono text-xs font-medium text-[var(--fg-2)] mb-1.5"
-                >
-                  Email <span className="text-[var(--fg-3)] font-normal">(Optional · Private)</span>
-                </label>
-                <input
-                  id="comment-email"
-                  type="email"
-                  value={authorEmail}
-                  onChange={(e) => setAuthorEmail(e.target.value)}
-                  placeholder="alex@company.com"
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-[var(--fg-body)] placeholder-[var(--fg-3)] focus:border-[#2F5BFF] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <label
-                htmlFor="comment-text"
-                className="block font-mono text-xs font-medium text-[var(--fg-2)] mb-1.5"
-              >
-                Your Insight or Question <span className="text-[var(--accent-text)]">*</span>
-              </label>
-              <textarea
-                id="comment-text"
-                required
-                rows={4}
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder="Share your technical experience, edge cases, or feedback on this architecture..."
-                className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5 text-sm text-[var(--fg-body)] placeholder-[var(--fg-3)] focus:border-[#2F5BFF] focus:outline-none leading-relaxed"
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-              <span className="text-xs text-[var(--fg-3)] font-mono">
-                Markdown supported. Comments appear immediately.
-              </span>
-
-              <div className="flex items-center gap-3">
-                {isSuccess && (
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400">
-                    <CheckCircle2 className="h-4 w-4" />
-                    Comment posted!
-                  </span>
-                )}
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !authorName.trim() || !commentText.trim()}
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--btn-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-fg)] transition hover:bg-[var(--btn-hover)] disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>{isSubmitting ? 'Posting...' : 'Post Comment'}</span>
-                </button>
-              </div>
+      {commentMode === 'guest' ? (
+        <>
+          <form onSubmit={handleGuestSubmit} className="comment-form">
+            <label>
+              <span>Name</span>
+              <input type="text" required autoComplete="name" value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
+            </label>
+            <label>
+              <span>Email, optional</span>
+              <input type="email" autoComplete="email" value={authorEmail} onChange={(e) => setAuthorEmail(e.target.value)} />
+            </label>
+            <label className="is-full">
+              <span>Comment</span>
+              <textarea required rows={4} value={commentText} onChange={(e) => setCommentText(e.target.value)} />
+            </label>
+            <div className="form-foot is-full">
+              <button type="submit" className="btn" disabled={!authorName.trim() || !commentText.trim()}>Save comment</button>
+              <p role="status">{isSuccess ? 'Saved.' : 'Quick comments stay in this browser. Use GitHub to reply in public.'}</p>
             </div>
           </form>
-
-          {/* List of Direct Comments */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
-              <span className="font-mono text-xs text-[var(--fg-2)] uppercase tracking-wider">
-                {comments.length} {comments.length === 1 ? 'Response' : 'Responses'}
-              </span>
-            </div>
-
-            {comments.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--line)] p-8 text-center bg-[var(--tint)]">
-                <p className="text-xs text-[var(--fg-3)] font-mono">
-                  No direct comments yet. Be the first to start the discussion!
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--line)]">
-                {comments.map((comm) => (
-                  <div key={comm.id} className="py-5 space-y-2.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-full bg-[#2F5BFF]/20 border border-[#2F5BFF]/40 flex items-center justify-center font-mono text-xs font-bold text-[var(--accent-text)]">
-                          {comm.avatarSeed}
-                        </div>
-                        <strong className="text-sm font-semibold text-[var(--fg)]">
-                          {comm.author}
-                        </strong>
-                      </div>
-
-                      <time className="flex items-center gap-1 font-mono text-[11px] text-[var(--fg-3)]">
-                        <Clock className="h-3 w-3" />
-                        {formatCommentDate(comm.createdAt)}
-                      </time>
-                    </div>
-
-                    <p className="text-sm text-[var(--fg-body)] pl-9 leading-relaxed whitespace-pre-line">
-                      {comm.content}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Mode 2: GitHub Discussions (Giscus) */}
-      {commentMode === 'github' && (
-        <div className="rounded-[22px] bg-[var(--tint)] p-6">
-          <div className="mb-4 flex items-center gap-2 text-xs font-mono text-[var(--fg-2)]">
-            <Github className="h-4 w-4 text-[var(--fg)]" />
-            <span>Comments synced with GitHub Discussions on zimkk/portfolio</span>
-          </div>
-          <div ref={giscusContainerRef} className="min-h-[160px]" />
-        </div>
+          {comments.length > 0 && (
+            <ul className="comment-list">
+              {comments.map((comment) => (
+                <li key={comment.id}>
+                  <p><b>{comment.author}</b> <time dateTime={comment.createdAt}>{formatCommentDate(comment.createdAt)}</time></p>
+                  <p>{comment.content}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : (
+        <div ref={giscusContainerRef} className="giscus-slot" />
       )}
     </section>
   );

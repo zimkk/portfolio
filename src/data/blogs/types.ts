@@ -1,3 +1,4 @@
+/** Post metadata. The body is loaded separately with loadArticle(slug). */
 export interface BlogPost {
   id: number;
   slug: string;
@@ -10,5 +11,7 @@ export interface BlogPost {
   tags: string[];
   seoKeywords: string[];
   image: string;
-  content: string;
+  wordCount: number;
+  hasMath: boolean;
+  imageInContent: boolean;
 }

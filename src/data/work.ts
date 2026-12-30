@@ -7,6 +7,7 @@ export type Project = {
   name: string;
   kind: 'product' | 'repo';
   discipline: Discipline;
+  /** Start date for projects with one; "Live" or "Offline" is a status, not a date. */
   date: string;
   summary: string;
   description: string;

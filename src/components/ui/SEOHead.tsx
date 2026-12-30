@@ -1,6 +1,10 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { breadcrumbSchema, defaultMetadata, pageMetadata, schemaIds, siteConfig, structuredData } from '../../config/metadata';
+import { metaDescription, serializeJsonLd } from '../../utils/seo';
+
+// Used when a page passes no keywords of its own.
+const DEFAULT_KEYWORDS = ['Hassan Nazir', 'forward deployed engineer', 'AI automation', 'AI agents', 'RAG', 'n8n', 'full-stack software development', 'applied AI'];
 
 interface SEOHeadProps {
   title?: string;
@@ -13,6 +17,7 @@ interface SEOHeadProps {
   publishedTime?: string;
   modifiedTime?: string;
   jsonLd?: object | object[];
+  keywords?: string[];
 }
 
 const absoluteUrl = (value: string) => value.startsWith('http') ? value : `${siteConfig.url}${value.startsWith('/') ? value : `/${value}`}`;
@@ -28,11 +33,14 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   publishedTime,
   modifiedTime,
   jsonLd,
+  keywords,
 }) => {
   const pageMeta = page ? pageMetadata[page] : undefined;
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
   const finalTitle = title || pageMeta?.title || defaultMetadata.title.default;
-  const finalDescription = description || pageMeta?.description || defaultMetadata.description;
+  const fullDescription = description || pageMeta?.description || defaultMetadata.description;
+  const finalDescription = metaDescription(fullDescription);
+  const finalKeywords = [...new Set((keywords?.length ? keywords : DEFAULT_KEYWORDS).map((k) => k.trim()).filter(Boolean))].slice(0, 12).join(', ');
   const finalImage = absoluteUrl(image || defaultMetadata.openGraph.images[0].url);
   const finalUrl = url || `${siteConfig.url}${pathname === '/' ? '' : pathname.replace(/\/$/, '')}`;
   const finalType = type || (page === 'home' ? 'profile' : 'website');
@@ -63,6 +71,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       <title>{finalTitle}</title>
       <meta name="description" content={finalDescription} />
       <meta name="author" content={siteConfig.name} />
+      <meta name="publisher" content={siteConfig.name} />
+      <meta name="keywords" content={finalKeywords} />
       <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
       <meta name="googlebot" content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
       <meta name="date" content={modifiedTime || publishedTime || siteConfig.lastUpdated} />
@@ -75,7 +85,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
       <meta property="og:type" content={finalType} />
       <meta property="og:title" content={finalTitle} />
-      <meta property="og:description" content={finalDescription} />
+      <meta property="og:description" content={fullDescription} />
       <meta property="og:url" content={finalUrl} />
       <meta property="og:image" content={finalImage} />
       <meta property="og:image:secure_url" content={finalImage} />
@@ -106,7 +116,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 
       {pageSchemas.map((schema, index) => (
-        <script key={index} type="application/ld+json">{JSON.stringify(schema)}</script>
+        <script key={index} type="application/ld+json">{serializeJsonLd(schema)}</script>
       ))}
     </Helmet>
   );

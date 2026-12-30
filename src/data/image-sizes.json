@@ -1,0 +1,163 @@
+{
+  "/images/ai-automation.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/apple-touch-icon.png": {
+    "width": 180,
+    "height": 180
+  },
+  "/images/blogs/ai-infrastructure-deals.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/ai-policy-super-intelligence.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/ai-threat-detection.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/always-on-agents.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/anthropic-ipo-risk.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/browser-agent-dom.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/cognitive-sharding.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/constrained-fsm-tool.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/context-poisoning.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/invariant-gates.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/kv-cache-eviction.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/linkedin-claude-chrome.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/mcp-schema-overflow.jpg": {
+    "width": 1376,
+    "height": 768,
+    "widths": [
+      480,
+      800,
+      1376
+    ]
+  },
+  "/images/blogs/php2shell-vulnerability.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/pixel-canary.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/pydantic-schema-trap.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/synthetic-model-collapse.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/test-degradation-drift.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/transformer-attention.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/blogs/zero-trust-architecture.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/cloud.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/favicon.png": {
+    "width": 64,
+    "height": 64
+  },
+  "/images/forward-deployed-services.svg": {
+    "width": 1200,
+    "height": 675
+  },
+  "/images/profile-hero.webp": {
+    "width": 768,
+    "height": 768,
+    "widths": [
+      96,
+      384,
+      576,
+      768
+    ]
+  },
+  "/images/profile.png": {
+    "width": 1024,
+    "height": 1024
+  },
+  "/images/projects/n8nhub.webp": {
+    "width": 1440,
+    "height": 810,
+    "widths": [
+      400,
+      720,
+      1440
+    ]
+  },
+  "/images/projects/smartfurs.webp": {
+    "width": 720,
+    "height": 405,
+    "widths": [
+      400,
+      720
+    ]
+  },
+  "/images/projects/speedyinfluencer.webp": {
+    "width": 720,
+    "height": 405,
+    "widths": [
+      400,
+      720
+    ]
+  },
+  "/images/projects/the-home-club.webp": {
+    "width": 1440,
+    "height": 810,
+    "widths": [
+      400,
+      720,
+      1440
+    ]
+  },
+  "/images/readme-hero.jpg": {
+    "width": 2560,
+    "height": 1440
+  },
+  "/images/software-testing.svg": {
+    "width": 1200,
+    "height": 675
+  }
+}

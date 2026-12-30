@@ -1,6 +1,6 @@
 import SEOHead from '../components/ui/SEOHead';
-import { PageShell } from '../components/hn/chrome';
-import { ContactSection } from '../components/hn/sections';
+import { PageShell } from '../components/site/chrome';
+import { ContactSection } from '../components/site/sections';
 import { breadcrumbSchema, schemaIds, siteConfig } from '../config/metadata';
 
 const url = `${siteConfig.url}/contact`;
@@ -24,7 +24,7 @@ export default function ContactPage() {
         jsonLd={[schema, breadcrumbSchema([{ name: 'Home', url: siteConfig.url }, { name: 'Contact', url }])]}
       />
       <PageShell>
-        <ContactSection headingLevel="h1" first />
+        <ContactSection headingLevel="h1" />
       </PageShell>
     </>
   );

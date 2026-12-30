@@ -35,6 +35,7 @@ for (const file of mdxFiles) {
     updated: data.lastUpdated || data.publishedAt || '2026-09-01',
     category: data.category || 'Engineering',
     tags: data.tags || [],
+    seoKeywords: data.seoKeywords || [],
     image: data.image || '/images/forward-deployed-services.svg',
     content: content || '',
   });
@@ -42,6 +43,15 @@ for (const file of mdxFiles) {
 
 // Projects: one page each at /work/:slug. Same JSON the React app reads.
 const work = JSON.parse(await readFile(path.resolve('src/data/work.json'), 'utf8')).projects;
+// Responsive variants (scripts/make-responsive-images.py), for preloading a page's main image.
+const imageSizes = JSON.parse(await readFile(path.resolve('src/data/image-sizes.json'), 'utf8'));
+const imagePreload = (src, sizes) => {
+  const info = imageSizes[src];
+  if (!info?.widths?.length) return '';
+  const base = src.replace(/\.[a-z0-9]+$/i, '');
+  const set = info.widths.map((w) => `${base}-${w}.avif ${w}w`).join(', ');
+  return `<link rel="preload" as="image" type="image/avif" imagesrcset="${set}" imagesizes="${sizes}" fetchpriority="high" />`;
+};
 const serviceNames = {
   'forward-deployed-engineer': 'Forward Deployed Engineering',
   'applied-ai-consulting': 'Applied AI Consulting',
@@ -419,11 +429,15 @@ function markdownToHtml(markdown) {
 }
 
 // Search results truncate descriptions around 155-160 characters; cut at a word boundary.
-const metaDescription = (text) => {
-  if (text.length <= 160) return text;
-  const cut = text.slice(0, 157);
-  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:\s]+$/, '')}...`;
+const metaDescription = (text, max = 155) => {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,.;:(\s]+$/, '')}…`;
 };
+const schemaHeadline = (title, seoTitle) => (title.length <= 110 ? title : seoTitle && seoTitle.length <= 110 ? seoTitle : metaDescription(title, 110));
+// JSON-LD: "&" as "and" so no consumer shows it HTML-escaped; "<" escaped so it cannot close the script tag.
+const serializeJsonLd = (data) => JSON.stringify(data).replace(/ & /g, ' and ').replace(/</g, '\\u003c');
 
 const replaceMeta = (html, selector, value) => {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -444,7 +458,7 @@ for (const route of routes) {
     ? {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
-        headline: route.heading,
+        headline: schemaHeadline(route.heading, route.article.seoTitle),
         description: route.description,
         url: canonical,
         mainEntityOfPage: canonical,
@@ -460,7 +474,7 @@ for (const route of routes) {
     : route.type === 'Project'
       ? {
           '@context': 'https://schema.org',
-          '@type': route.project.repo && !route.project.live ? 'SoftwareSourceCode' : 'CreativeWork',
+          '@type': route.project.repo ? 'SoftwareSourceCode' : 'CreativeWork',
           name: route.project.name,
           description: route.project.description,
           url: canonical,
@@ -559,7 +573,7 @@ for (const route of routes) {
         <h2>Highlights</h2>
         <ul>${pr.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul>
         <p>Stack: ${escapeHtml(pr.stack.join(', '))}</p>
-        <p>${pr.live ? `<a href="${pr.live}" rel="noopener">Live product</a>` : ''}${pr.live && pr.repo ? ' · ' : ''}${pr.repo ? `<a href="${pr.repo}" rel="noopener">Source code</a>` : ''}</p>
+        ${pr.live || pr.repo ? `<p>${pr.live ? `<a href="${pr.live}" rel="noopener">Live product</a>` : ''}${pr.live && pr.repo ? ' · ' : ''}${pr.repo ? `<a href="${pr.repo}" rel="noopener">Source code</a>` : ''}</p>` : pr.kind === 'product' ? '<p>Currently offline.</p>' : ''}
         <section>
           <h2>Where it fits</h2>
           <ul>${pr.services.map((s) => `<li><a href="/services/${s}">${escapeHtml(serviceNames[s])}</a></li>`).join('')}</ul>
@@ -582,7 +596,7 @@ for (const route of routes) {
       <section>
         <h1>${escapeHtml(route.heading)}</h1>
         <p>${escapeHtml(route.summary)}</p>
-        <h2>Live products</h2>${workLinkList(work.filter((w) => w.kind === 'product'))}
+        <h2>Products</h2>${workLinkList(work.filter((w) => w.kind === 'product'))}
         <h2>Public source</h2>${workLinkList(work.filter((w) => w.kind === 'repo'))}
       </section>
       <footer class="crawler-footer">
@@ -720,15 +734,24 @@ for (const route of routes) {
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(route.title)}</title>`)
     .replace(/(<link rel="canonical" href=")[^"]*("[^>]*>)/, (_match, p1, p2) => `${p1}${canonical}${p2}`)
-    .replace(/<script type="application\/ld\+json" data-rh="true">[\s\S]*?<\/script>/, () => `<script type="application/ld+json" data-rh="true">${JSON.stringify(pageGraph)}</script>`)
+    .replace(/<script type="application\/ld\+json" data-rh="true">[\s\S]*?<\/script>/, () => `<script type="application/ld+json" data-rh="true">${serializeJsonLd(pageGraph)}</script>`)
     .replace(/\s*<!-- prepaint-hero:start -->[\s\S]*?<!-- prepaint-hero:end -->/, '')
     .replace(/<main class="crawler-fallback">[\s\S]*?<\/main>/, () => `<main class="crawler-fallback">${bodyContent}</main>`);
 
-  html = route.image
-    ? html.replace('/images/profile-hero.webp', () => route.image)
-    : html.replace(/\s*<link rel="preload" as="image" href="\/images\/profile-hero\.webp" fetchpriority="high" \/>/, '');
-
+  // The main image is rendered by React, so the browser cannot find it in the HTML on its own.
+  const heroPreload = route.type === 'Project' && route.project.image
+    ? imagePreload(route.project.image, '(max-width: 860px) 100vw, 800px')
+    : route.type === 'BlogPosting' && !route.article.content.includes(route.article.image)
+      ? imagePreload(route.article.image, '(max-width: 860px) 100vw, 760px')
+      : '';
+  if (heroPreload) html = html.replace('</head>', () => `    ${heroPreload}
+  </head>`);
   html = replaceMeta(html, 'name="description"', metaDescription(route.description));
+  const routeKeywords = route.article ? [...route.article.seoKeywords, ...route.article.tags]
+    : route.project ? [route.project.name, ...route.project.stack]
+    : route.type === 'Service' ? ['Hassan Nazir', route.serviceType, 'forward deployed engineer', 'AI automation']
+    : null;
+  if (routeKeywords) html = replaceMeta(html, 'name="keywords"', [...new Set(routeKeywords.map((k) => String(k).trim()).filter(Boolean))].slice(0, 12).join(', '));
   html = replaceMeta(html, 'property="og:image"', ogImage);
   html = replaceMeta(html, 'name="twitter:image"', ogImage);
   html = replaceMeta(html, 'property="og:image:alt"', route.heading);
@@ -747,10 +770,8 @@ for (const route of routes) {
 }
 
 // Homepage static HTML: surface the newest field notes so crawlers reach them in one hop
-// The portrait is no longer above the fold on the home page, so don't spend the LCP budget preloading it.
 const homeHtml = template
-  .replace('<!-- latest-field-notes -->', () => `<h2>Selected Work</h2>${workLinkList(work)}<h2>Latest Field Notes</h2>${articleLinkList(articles.slice(0, 10))}`)
-  .replace(/\s*<link rel="preload" as="image" href="\/images\/profile-hero\.webp" fetchpriority="high" \/>/, '');
+  .replace('<!-- latest-field-notes -->', () => `<h2>Selected Work</h2>${workLinkList(work)}<h2>Latest Field Notes</h2>${articleLinkList(articles.slice(0, 10))}`);
 await writeFile(path.join(distDir, 'index.html'), homeHtml);
 
 // 404 page: Vercel serves dist/404.html with a real 404 status for any path without a static
@@ -758,7 +779,6 @@ await writeFile(path.join(distDir, 'index.html'), homeHtml);
 let notFoundHtml = template
   .replace(/<title>.*?<\/title>/, '<title>Page not found | Hassan Nazir</title>')
   .replace(/\s*<link rel="canonical"[^>]*>/, '')
-  .replace(/\s*<link rel="preload" as="image" href="\/images\/profile-hero\.webp" fetchpriority="high" \/>/, '')
   .replace(/<script type="application\/ld\+json" data-rh="true">[\s\S]*?<\/script>/, '')
   .replace(/\s*<!-- prepaint-hero:start -->[\s\S]*?<!-- prepaint-hero:end -->/, '')
   .replace(/<main class="crawler-fallback">[\s\S]*?<\/main>/, () => `<main class="crawler-fallback">
