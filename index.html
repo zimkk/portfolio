@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Theme: the visitor's saved choice, otherwise the system setting. Runs before first paint so there is no flash. -->
     <script>
       (function () {
@@ -11,7 +13,7 @@
         root.setAttribute('data-theme', dark ? 'dark' : 'light');
         root.setAttribute('data-theme-pref', pref);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#0A0A0A' : '#FFFFFF');
+        if (meta) meta.setAttribute('content', dark ? '#111020' : '#FFFFFF');
       })();
     </script>
     <!-- Google tag (gtag.js) -->
@@ -36,11 +38,11 @@
         window.addEventListener('load', function() { setTimeout(loadGtag, 4000); });
       })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Forward Deployed Engineer &amp; AI Automation | Hassan Nazir</title>
-    <meta name="description" content="Hire a Forward Deployed Engineer for AI automations, full-stack software development, AI agents, RAG pipelines, and n8n workflows. For US and global teams." data-rh="true" />
+    <meta name="description" content="Forward deployed engineer building AI automation, AI agents, RAG and full-stack software inside your team. Remote, for US, UK and EU companies." data-rh="true" />
     <meta name="author" content="Hassan Nazir" data-rh="true" />
+    <meta name="publisher" content="Hassan Nazir" data-rh="true" />
+    <meta name="keywords" content="Hassan Nazir, forward deployed engineer, AI automation, AI agents, RAG, n8n, full-stack software development, applied AI" data-rh="true" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" data-rh="true" />
     <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" data-rh="true" />
     <meta name="theme-color" content="#FFFFFF" />
@@ -58,12 +60,8 @@
     <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Hassan Nazir engineering blogs (Atom)" data-rh="true" />
     <link rel="alternate" type="application/feed+json" href="/feed.json" title="Hassan Nazir engineering blogs (JSON Feed)" data-rh="true" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="preconnect" href="https://assets.calendly.com" crossorigin />
-    <link rel="dns-prefetch" href="https://calendly.com" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="preload" as="image" href="/images/profile-hero.webp" fetchpriority="high" />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-sans-var.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-mono-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/anek-latin-var.woff2" crossorigin />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 
@@ -97,38 +95,98 @@
             "@type": "Person",
             "@id": "https://hassannazir.dev/#hassan-nazir",
             "name": "Hassan Nazir",
-            "alternateName": ["Hassan Nazir", "zimkk"],
-            "jobTitle": "Forward Deployed Engineer & Full-Stack AI Architect",
+            "alternateName": [
+              "Hassan Nazir",
+              "zimkk"
+            ],
+            "jobTitle": "Forward Deployed Engineer and Full-Stack AI Architect",
             "worksFor": [
-              {"@type": "Organization", "name": "Outsentia", "description": "AI Environment Engineer, full-time since October 2026"},
-              {"@type": "Organization", "name": "Anthology", "description": "ML Researcher (part-time contract) since October 2026: inference optimization, GPU kernels, frontier LLM research"},
-              {"@type": "Organization", "name": "Uno OS", "description": "AI Architect (part-time) since May 2026"}
+              {
+                "@type": "Organization",
+                "name": "Outsentia",
+                "description": "AI Environment Engineer, full-time since October 2026"
+              },
+              {
+                "@type": "Organization",
+                "name": "Anthology",
+                "description": "ML Researcher (part-time contract) since October 2026: inference optimization, GPU kernels, frontier LLM research"
+              },
+              {
+                "@type": "Organization",
+                "name": "Uno OS",
+                "description": "AI Architect (part-time) since May 2026"
+              }
             ],
             "hasOccupation": [
-              {"@type": "Occupation", "name": "AI Environment Engineer"},
-              {"@type": "Occupation", "name": "ML Researcher", "skills": "Inference optimization, GPU kernels, frontier LLM research"},
-              {"@type": "Occupation", "name": "Forward Deployed Engineer"}
+              {
+                "@type": "Occupation",
+                "name": "AI Environment Engineer"
+              },
+              {
+                "@type": "Occupation",
+                "name": "ML Researcher",
+                "skills": "Inference optimization, GPU kernels, frontier LLM research"
+              },
+              {
+                "@type": "Occupation",
+                "name": "Forward Deployed Engineer"
+              }
             ],
             "description": "Forward Deployed Engineer and Full-Stack AI Architect building production AI systems, AI automations, full-stack software products, and scalable workflows for US and global teams.",
             "url": "https://hassannazir.dev",
             "image": "https://hassannazir.dev/images/profile.png",
-            "sameAs": ["https://github.com/zimkk", "https://linkedin.com/in/hassannazirrr", "https://twitter.com/hassannazir"],
-            "homeLocation": {"@type": "Place", "name": "Islamabad, Pakistan"},
-            "areaServed": [
-              {"@type": "Country", "name": "United States", "identifier": "US"},
-              {"@type": "Place", "name": "North America"},
-              {"@type": "Country", "name": "United Kingdom", "identifier": "GB"},
-              {"@type": "Place", "name": "European Union"},
-              {"@type": "Place", "name": "Worldwide"}
+            "sameAs": [
+              "https://github.com/zimkk",
+              "https://linkedin.com/in/hassannazirrr",
+              "https://twitter.com/hassannazir"
             ],
-            "knowsLanguage": ["English", "Urdu"],
+            "homeLocation": [
+              {
+                "@type": "Place",
+                "name": "Islamabad, Pakistan",
+                "address": {
+                  "@type": "PostalAddress",
+                  "addressLocality": "Islamabad",
+                  "addressCountry": "PK"
+                }
+              },
+              {
+                "@type": "Place",
+                "name": "Dubai, United Arab Emirates",
+                "address": {
+                  "@type": "PostalAddress",
+                  "addressLocality": "Dubai",
+                  "addressCountry": "AE"
+                }
+              }
+            ],
+            "knowsLanguage": [
+              "English",
+              "Urdu"
+            ],
             "knowsAbout": [
-              "Forward deployed engineering", "AI Automations & n8n workflows", "Full-stack software development",
-              "Custom software engineering", "Applied artificial intelligence", "AI agents & LangGraph architectures",
-              "Retrieval-augmented generation (RAG)", "Large language model systems", "Python", "TypeScript", "React",
-              "Next.js", "FastAPI", "PostgreSQL & pgvector", "Vector databases", "Docker & Kubernetes",
-              "Amazon Web Services (AWS)", "Google Cloud Platform (GCP)", "Cybersecurity",
-              "LLM inference optimization", "GPU kernels", "Frontier LLM research"
+              "Forward deployed engineering",
+              "AI Automations and n8n workflows",
+              "Full-stack software development",
+              "Custom software engineering",
+              "Applied artificial intelligence",
+              "AI agents and LangGraph architectures",
+              "Retrieval-augmented generation (RAG)",
+              "Large language model systems",
+              "Python",
+              "TypeScript",
+              "React",
+              "Next.js",
+              "FastAPI",
+              "PostgreSQL and pgvector",
+              "Vector databases",
+              "Docker and Kubernetes",
+              "Amazon Web Services (AWS)",
+              "Google Cloud Platform (GCP)",
+              "Cybersecurity",
+              "LLM inference optimization",
+              "GPU kernels",
+              "Frontier LLM research"
             ],
             "alumniOf": {
               "@type": "CollegeOrUniversity",
@@ -137,55 +195,101 @@
               "description": "Bachelors in Science, Computer Science (2020–2024)"
             },
             "hasCredential": [
-              {"@type": "EducationalOccupationalCredential", "name": "Certified Ethical Hacker Practical (CEH-P)", "recognizedBy": {"@type": "Organization", "name": "EC-Council"}},
-              {"@type": "EducationalOccupationalCredential", "name": "Practical Ethical Hacking (PEH)", "recognizedBy": {"@type": "Organization", "name": "TCM Security Academy"}},
-              {"@type": "EducationalOccupationalCredential", "name": "ISO/IEC 27001 Information Security Associate", "recognizedBy": {"@type": "Organization", "name": "SkillFront"}}
+              {
+                "@type": "EducationalOccupationalCredential",
+                "name": "Certified Ethical Hacker Practical (CEH-P)",
+                "recognizedBy": {
+                  "@type": "Organization",
+                  "name": "EC-Council"
+                }
+              },
+              {
+                "@type": "EducationalOccupationalCredential",
+                "name": "Practical Ethical Hacking (PEH)",
+                "recognizedBy": {
+                  "@type": "Organization",
+                  "name": "TCM Security Academy"
+                }
+              },
+              {
+                "@type": "EducationalOccupationalCredential",
+                "name": "ISO/IEC 27001 Information Security Associate",
+                "recognizedBy": {
+                  "@type": "Organization",
+                  "name": "SkillFront"
+                }
+              }
             ]
           },
           {
             "@type": "WebSite",
             "@id": "https://hassannazir.dev/#website",
-            "name": "Forward Deployed Engineering & AI Automation Services",
-            "alternateName": "Hassan Nazir — Forward Deployed Engineering, AI Automations & Software Development",
+            "name": "Forward Deployed Engineering and AI Automation Services",
+            "alternateName": "Hassan Nazir — Forward Deployed Engineering, AI Automations and Software Development",
             "url": "https://hassannazir.dev",
             "inLanguage": "en",
-            "dateModified": "2026-11-09",
-            "publisher": {"@id": "https://hassannazir.dev/#hassan-nazir"}
+            "dateModified": "2026-12-30",
+            "publisher": {
+              "@id": "https://hassannazir.dev/#hassan-nazir"
+            }
           },
           {
             "@type": "ProfilePage",
             "@id": "https://hassannazir.dev/#profile",
-            "name": "Forward Deployed Engineering, AI Automations & Full-Stack Software Development",
+            "name": "Forward Deployed Engineering, AI Automations and Full-Stack Software Development",
             "url": "https://hassannazir.dev",
-            "dateModified": "2026-11-09",
-            "mainEntity": {"@id": "https://hassannazir.dev/#hassan-nazir"},
-            "isPartOf": {"@id": "https://hassannazir.dev/#website"}
+            "dateModified": "2026-12-30",
+            "mainEntity": {
+              "@id": "https://hassannazir.dev/#hassan-nazir"
+            },
+            "isPartOf": {
+              "@id": "https://hassannazir.dev/#website"
+            }
           },
           {
-            "@type": "ProfessionalService",
+            "@type": "Service",
             "@id": "https://hassannazir.dev/#engineering-services",
-            "name": "Forward Deployed Engineering, AI Automations & Software Development Services",
+            "name": "Forward Deployed Engineering, AI Automations and Software Development Services",
             "description": "Embedded technical delivery, AI automations, full-stack software development, AI agent development, RAG systems, and production software engineering for US and global companies.",
-            "provider": {"@id": "https://hassannazir.dev/#hassan-nazir"},
+            "provider": {
+              "@id": "https://hassannazir.dev/#hassan-nazir"
+            },
             "areaServed": [
-              {"@type": "Country", "name": "United States", "identifier": "US"},
-              {"@type": "Place", "name": "North America"},
-              {"@type": "Country", "name": "United Kingdom", "identifier": "GB"},
-              {"@type": "Place", "name": "European Union"},
-              {"@type": "Place", "name": "Worldwide"}
+              {
+                "@type": "Country",
+                "name": "United States",
+                "identifier": "US"
+              },
+              {
+                "@type": "Place",
+                "name": "North America"
+              },
+              {
+                "@type": "Country",
+                "name": "United Kingdom",
+                "identifier": "GB"
+              },
+              {
+                "@type": "Place",
+                "name": "European Union"
+              },
+              {
+                "@type": "Place",
+                "name": "Worldwide"
+              }
             ],
             "serviceType": [
               "Forward Deployed Engineering",
-              "AI Automations & n8n Workflows",
+              "AI Automations and n8n Workflows",
               "Full-Stack Software Development",
               "Custom Software Development",
-              "AI Agent & LangGraph Development",
-              "RAG & Vector Search Engineering",
-              "Applied AI Systems & Consulting"
+              "AI Agent and LangGraph Development",
+              "RAG and Vector Search Engineering",
+              "Applied AI Systems and Consulting"
             ],
             "hasOfferCatalog": {
               "@type": "OfferCatalog",
-              "name": "Engineering & AI Services Catalog",
+              "name": "Engineering and AI Services Catalog",
               "itemListElement": [
                 {
                   "@type": "Offer",
@@ -200,7 +304,7 @@
                   "@type": "Offer",
                   "itemOffered": {
                     "@type": "Service",
-                    "name": "AI Automations & n8n Consulting",
+                    "name": "AI Automations and n8n Consulting",
                     "url": "https://hassannazir.dev/services/n8n-automation-consultant",
                     "description": "Enterprise AI workflow automation, custom node integrations, self-hosted n8n infrastructure, and reliable lead operations."
                   }
@@ -218,7 +322,7 @@
                   "@type": "Offer",
                   "itemOffered": {
                     "@type": "Service",
-                    "name": "AI Agent & RAG Development",
+                    "name": "AI Agent and RAG Development",
                     "url": "https://hassannazir.dev/services/ai-agent-development",
                     "description": "Production-ready multi-agent systems, LangGraph workflows, hybrid search, pgvector memory, and durable job orchestration."
                   }
@@ -245,7 +349,7 @@
                 "name": "What services can I hire a Forward Deployed Engineer for?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "You can hire for: (1) Forward Deployed Engineering (embedded sprint delivery), (2) AI Automations & n8n Enterprise Workflows, (3) Full-Stack Software Development (React, Next.js, Python, FastAPI, PostgreSQL), (4) AI Agent & RAG Development (LangGraph, tool use, vector search), and (5) Applied AI Consulting."
+                  "text": "You can hire for: (1) Forward Deployed Engineering (embedded sprint delivery), (2) AI Automations and n8n Enterprise Workflows, (3) Full-Stack Software Development (React, Next.js, Python, FastAPI, PostgreSQL), (4) AI Agent and RAG Development (LangGraph, tool use, vector search), and (5) Applied AI Consulting."
                 }
               },
               {
@@ -274,28 +378,29 @@
       /* Critical CSS for the first paint, before the app stylesheet arrives. */
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-      body { margin: 0; min-width: 320px; overflow-x: hidden; font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; min-width: 320px; overflow-x: clip; font-family: 'Anek Latin', 'Anek Fallback', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
       #root:empty { min-height: 100vh; }
-      .crawler-fallback { min-height: 100vh; padding: 8rem max(1.5rem, calc((100vw - 80rem)/2)); font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; }
-      .crawler-fallback h1 { max-width: 70rem; margin: 0; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.05; }
-      .crawler-fallback p { max-width: 52rem; font-size: 1.1rem; line-height: 1.7; }
+      .crawler-fallback { min-height: 100vh; padding: 8rem max(20px, min(4vw, 56px)); }
+      .crawler-fallback h1 { max-width: 70rem; margin: 0; font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1; }
+      .crawler-fallback p { max-width: 52rem; font-size: 1.1rem; line-height: 1.6; }
       .crawler-fallback a { color: inherit; }
       /* Theme (light / dark), set before first paint by the script at the top of <head> */
-      html[data-theme="light"], html[data-theme="light"] body, html[data-theme="light"] #root:empty, html[data-theme="light"] .crawler-fallback { background: #FFFFFF; color: #0A0F17; color-scheme: light; }
-      html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] #root:empty, html[data-theme="dark"] .crawler-fallback { background: #0A0A0A; color: #EDEDED; color-scheme: dark; }
-      .hn-prepaint { display: block; min-height: 100vh; padding: clamp(150px, 22vh, 230px) max(16px, calc((100vw - 1200px) / 2 + 40px)) 40px; font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; }
-      .hn-prepaint p { margin: 0 0 24px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .06em; color: #5B6474; }
-      .hn-prepaint div { font-size: clamp(58px, 8.4vw, 116px); font-weight: 600; letter-spacing: -.055em; line-height: .92; }
-      .hn-prepaint strong { display: block; margin-top: 30px; max-width: 30ch; font-size: clamp(19px, 1.7vw, 23px); font-weight: 400; line-height: 1.45; opacity: .75; }
+      html[data-theme="light"] body { background: #FFFFFF; color: #1B1830; }
+      html[data-theme="light"] { color-scheme: light; background: #FFFFFF; }
+      html[data-theme="dark"] body { background: #111020; color: #F0EEF8; }
+      html[data-theme="dark"] { color-scheme: dark; background: #111020; }
+      /* Same box as .hero in site.css, so the name does not move when the app takes over. */
+      .hn-prepaint { --edge: max(clamp(20px, 4vw, 56px), calc((100vw - 1520px) / 2)); min-height: 100vh; padding: 76px var(--edge) 0; }
+      .hn-prepaint div { margin-top: clamp(18px, 3vh, 40px); margin-left: -.06em; font-size: calc((100vw - 2 * var(--edge)) * .1475); font-stretch: 125%; font-weight: 650; letter-spacing: -.045em; line-height: .86; white-space: nowrap; }
+      @media (max-width: 860px) { .hn-prepaint { padding-top: 68px; } }
+      @media (max-width: 720px) { .hn-prepaint div { font-size: 23.5vw; line-height: .82; white-space: normal; } }
     </style>
   </head>
   <body>
     <div id="root">
       <!-- prepaint-hero:start -->
       <section class="hn-prepaint" aria-hidden="true">
-        <p>FORWARD DEPLOYED ENGINEER · ISLAMABAD / DUBAI</p>
-        <div>Hassan<br />Nazir</div>
-        <strong>From QA to production AI. I work inside your team until the hard part runs on software.</strong>
+        <div>Hassan Nazir</div>
       </section>
       <!-- prepaint-hero:end -->
       <main class="crawler-fallback">

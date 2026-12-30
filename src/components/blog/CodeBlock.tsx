@@ -1,7 +1,48 @@
 import React, { useState } from 'react';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { Copy, Check, Terminal, FileCode } from 'lucide-react';
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
+import oneDarkBase from 'react-syntax-highlighter/dist/esm/styles/prism/one-dark';
+import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash';
+import c from 'react-syntax-highlighter/dist/esm/languages/prism/c';
+import diff from 'react-syntax-highlighter/dist/esm/languages/prism/diff';
+import docker from 'react-syntax-highlighter/dist/esm/languages/prism/docker';
+import http from 'react-syntax-highlighter/dist/esm/languages/prism/http';
+import ini from 'react-syntax-highlighter/dist/esm/languages/prism/ini';
+import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
+import json from 'react-syntax-highlighter/dist/esm/languages/prism/json';
+import jsx from 'react-syntax-highlighter/dist/esm/languages/prism/jsx';
+import markdown from 'react-syntax-highlighter/dist/esm/languages/prism/markdown';
+import markup from 'react-syntax-highlighter/dist/esm/languages/prism/markup';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
+import rego from 'react-syntax-highlighter/dist/esm/languages/prism/rego';
+import sql from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
+import toml from 'react-syntax-highlighter/dist/esm/languages/prism/toml';
+import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx';
+import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript';
+import yaml from 'react-syntax-highlighter/dist/esm/languages/prism/yaml';
+
+// One Dark with its two low-contrast colours lifted to WCAG AA on the block background (#282c34):
+// comment grey (2.3:1), reds (3.0 to 4.4:1) and line-number grey (2.7:1).
+const LIFT: Record<string, string> = {
+  'hsl(220, 10%, 40%)': '#9198A3', // comments
+  'hsl(355, 65%, 65%)': '#EF7A83', // properties, tags, deleted lines
+  'hsl(5, 48%, 51%)': '#EF7A83', // template-string punctuation
+  'hsl(220, 14%, 45%)': '#9198A3', // line numbers
+  'hsl(220, 9%, 55%)': '#9198A3',
+};
+const oneDark = Object.fromEntries(
+  Object.entries(oneDarkBase).map(([selector, style]) => [
+    selector,
+    Object.fromEntries(Object.entries(style as Record<string, string>).map(([prop, value]) => [prop, typeof value === 'string' && LIFT[value.toLowerCase()] ? LIFT[value.toLowerCase()] : value])),
+  ]),
+) as typeof oneDarkBase;
+
+// Only the grammars the field notes use; the full Prism build ships every language.
+const LANGUAGES = { bash, c, diff, docker, http, ini, javascript, json, jsx, markdown, markup, python, rego, sql, toml, tsx, typescript, yaml };
+Object.entries(LANGUAGES).forEach(([name, grammar]) => SyntaxHighlighter.registerLanguage(name, grammar));
+const ALIASES: Record<string, string> = {
+  ts: 'typescript', js: 'javascript', md: 'markdown', html: 'markup', xml: 'markup', svg: 'markup',
+  dockerfile: 'docker', sh: 'bash', shell: 'bash', zsh: 'bash', console: 'bash', yml: 'yaml', py: 'python',
+};
 
 interface CodeBlockProps {
   className?: string;
@@ -10,12 +51,12 @@ interface CodeBlockProps {
 
 export const CodeBlock: React.FC<CodeBlockProps> = ({ className, children }) => {
   const [copied, setCopied] = useState(false);
-  const [showLineNumbers, setShowLineNumbers] = useState(true);
+  const [showLineNumbers, setShowLineNumbers] = useState(false);
 
   const rawString = String(children || '').replace(/\n$/, '');
   const match = /language-([^\s]+)/.exec(className || '');
   
-  let language = match ? match[1] : 'text';
+  let language = match ? match[1].toLowerCase() : 'text';
   let title = '';
 
   // Extract title if formatted as language:filename (e.g., ts:src/index.ts or python:model.py)
@@ -25,6 +66,8 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ className, children }) => 
     title = parts.slice(1).join(':');
   }
 
+  const grammar = ALIASES[language] || language;
+
   const handleCopy = () => {
     navigator.clipboard.writeText(rawString);
     setCopied(true);
@@ -32,79 +75,36 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ className, children }) => 
   };
 
   return (
-    <div className="hn-code-island group relative my-6 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--tint)]">
-      {/* Top Titlebar */}
-      <div className="flex items-center justify-between border-b border-[var(--line)] bg-[var(--tint)] px-4 py-2 text-xs font-mono text-[var(--fg-3)]">
-        <div className="flex items-center gap-2">
-          {title ? (
-            <>
-              <FileCode className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              <span className="font-semibold text-[var(--fg)]">{title}</span>
-              <span className="text-[10px] text-[var(--fg-3)] uppercase font-mono">({language})</span>
-            </>
-          ) : (
-            <>
-              <Terminal className="h-3.5 w-3.5 text-[var(--fg-3)]" />
-              <span className="font-semibold uppercase tracking-wider text-[var(--accent-text)]">{language}</span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowLineNumbers(!showLineNumbers)}
-            className="hidden sm:inline-flex rounded px-2 py-0.5 text-[10px] font-mono text-[var(--fg-3)] hover:text-[var(--fg-body)] transition"
-            title="Toggle line numbers"
-          >
-            {showLineNumbers ? 'Lines: On' : 'Lines: Off'}
-          </button>
-          
-          <button
-            onClick={handleCopy}
-            type="button"
-            aria-label="Copy code to clipboard"
-            className="flex items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--hover)] px-2.5 py-1 text-[11px] font-mono text-[var(--fg-body)] transition hover:border-[#2F5BFF]/50 hover:bg-[var(--hover)] hover:text-[var(--fg)]"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="text-emerald-400 font-medium">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
-        </div>
+    <div className="code">
+      <div className="code-bar">
+        <span>{title || language}</span>
+        <button type="button" onClick={() => setShowLineNumbers((value) => !value)} aria-pressed={showLineNumbers}>Line numbers</button>
+        <button type="button" onClick={handleCopy}>{copied ? 'Copied' : 'Copy'}</button>
       </div>
-
-      {/* Code Container */}
-      <div className="overflow-x-auto text-sm">
-        <SyntaxHighlighter
-          language={language || 'text'}
-          style={oneDark}
-          showLineNumbers={showLineNumbers}
-          lineNumberStyle={{
-            minWidth: '2.5em',
-            paddingRight: '1em',
-            color: '#4b5563',
-            userSelect: 'none',
-          }}
-          customStyle={{
-            margin: 0,
-            padding: '1.25rem 1rem',
-            background: 'transparent',
-            fontSize: '0.85rem',
-            lineHeight: '1.65',
-          }}
-          wrapLongLines={false}
-        >
-          {rawString}
-        </SyntaxHighlighter>
-      </div>
+      <SyntaxHighlighter
+        language={grammar in LANGUAGES ? grammar : 'text'}
+        style={oneDark}
+        showLineNumbers={showLineNumbers}
+        lineNumberStyle={{
+          minWidth: '2.5em',
+          paddingRight: '1em',
+          color: '#9198A3',
+          userSelect: 'none',
+        }}
+        customStyle={{
+          margin: 0,
+          padding: '1.25rem 1rem',
+          background: 'transparent',
+          fontSize: '0.85rem',
+          lineHeight: '1.65',
+        }}
+        wrapLongLines={false}
+        // Wide snippets scroll sideways; keyboard users need to be able to focus them to scroll.
+        tabIndex={0}
+        aria-label={`${title || language} code`}
+      >
+        {rawString}
+      </SyntaxHighlighter>
     </div>
   );
 };

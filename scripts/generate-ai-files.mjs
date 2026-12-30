@@ -74,7 +74,7 @@ ${services.map((s) => `- [${s.name}](${site}/services/${s.slug}): ${s.descriptio
 ## Work
 
 - [All work](${site}/work): Live products and public source, each with its own page
-${products.map((p) => `- [${p.name}](${site}/work/${p.slug}): ${p.summary} Live at ${p.live}`).join('\n')}
+${products.map((p) => `- [${p.name}](${site}/work/${p.slug}): ${p.summary} ${p.live ? `Live at ${p.live}` : 'Currently offline.'}`).join('\n')}
 ${repos.map((p) => `- [${p.name}](${site}/work/${p.slug}): ${p.summary}${p.repo ? ` Source: ${p.repo}` : ''}`).join('\n')}
 
 ## Writing (${posts.length} field notes)
@@ -155,7 +155,7 @@ const portfolio = {
     knowsAbout: ['Forward deployed engineering', 'AI agents', 'Retrieval-augmented generation', 'n8n automation', 'Full-stack software development', 'LLM inference optimization', 'GPU kernels', 'Frontier LLM research', 'Security engineering'],
   },
   hasPart: work.map((p) => ({
-    '@type': p.repo && !p.live ? 'SoftwareSourceCode' : 'CreativeWork',
+    '@type': p.repo ? 'SoftwareSourceCode' : 'CreativeWork',
     name: p.name,
     url: `${site}/work/${p.slug}`,
     description: p.description,

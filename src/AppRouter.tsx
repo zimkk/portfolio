@@ -1,16 +1,45 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { BrowserRouter, Routes, Route, useLocation, Navigate, useParams } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { App } from "./App";
 
-const JournalPage = lazy(() => import('./pages/JournalPage'));
-const ArticlePage = lazy(() => import('./pages/ArticlePage'));
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const WorkPage = lazy(() => import('./pages/WorkPage'));
-const ProjectPage = lazy(() => import('./pages/ProjectPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
+/**
+ * A lazy route that can also be loaded ahead of time. Once preloaded it renders directly,
+ * without suspending, so the first render replaces the static page in one step.
+ */
+function preloadable(loader: () => Promise<{ default: ComponentType }>) {
+  let Loaded: ComponentType | null = null;
+  let promise: Promise<void> | null = null;
+  const preload = () => (promise ??= loader().then((module) => { Loaded = module.default; }));
+  const Lazy = lazy(() => preload().then(() => ({ default: Loaded as ComponentType })));
+  const Route = () => (Loaded ? <Loaded /> : <Lazy />);
+  return Object.assign(Route, { preload });
+}
+
+const JournalPage = preloadable(() => import('./pages/JournalPage'));
+const ArticlePage = preloadable(() => import('./pages/ArticlePage'));
+const ServicesPage = preloadable(() => import('./pages/ServicesPage'));
+const NotFoundPage = preloadable(() => import('./pages/NotFoundPage'));
+const AboutPage = preloadable(() => import('./pages/AboutPage'));
+const WorkPage = preloadable(() => import('./pages/WorkPage'));
+const ProjectPage = preloadable(() => import('./pages/ProjectPage'));
+const ContactPage = preloadable(() => import('./pages/ContactPage'));
+
+/** Loads the code (and, for an article, the post body) that the first render of `pathname` needs. */
+export function preloadRoute(pathname: string): Promise<unknown> {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const article = path.match(/^\/blogs\/([^/]+)$/);
+  if (path === '/') return Promise.resolve();
+  if (article) return Promise.all([ArticlePage.preload(), import('./data/blogs').then((m) => m.loadArticle(article[1]))]);
+  if (path === '/blogs') return JournalPage.preload();
+  if (path === '/services' || path.startsWith('/services/')) return ServicesPage.preload();
+  if (path === '/about') return AboutPage.preload();
+  if (path === '/work') return WorkPage.preload();
+  if (path.startsWith('/work/')) return ProjectPage.preload();
+  if (path === '/contact') return ContactPage.preload();
+  if (path === '/blog' || path.startsWith('/blog/')) return Promise.resolve();
+  return NotFoundPage.preload();
+}
 
 function BlogSlugRedirect() {
   const { slug } = useParams<{ slug: string }>();

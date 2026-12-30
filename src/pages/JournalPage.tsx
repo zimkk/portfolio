@@ -1,95 +1,56 @@
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { SiteFooter, StandaloneNav } from '../components/hn/chrome';
-import PageTransition from '../components/ui/PageTransition';
+import { PageShell } from '../components/site/chrome';
+import { Closing } from '../components/site/sections';
 import SEOHead from '../components/ui/SEOHead';
 import { schemaIds, siteConfig } from '../config/metadata';
-import { blogPosts, noteLabel } from '../data/blogs';
+import { blogPosts, noteLabel, type BlogPost } from '../data/blogs';
 
-const POSTS_PER_PAGE = 5;
-
-const formatDate = (dateString: string) => {
-  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-  return new Date(dateString).toLocaleDateString('en-US', options);
-};
+const PAGE_SIZE = 20;
+const TOP_TOPICS = 8;
 
 const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
 
-const JournalPage: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTag = searchParams.get('tag') || 'ALL';
-  const [searchQuery, setSearchQuery] = useState('');
-  const [tagSearchQuery, setTagSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // Compute tag counts
-  const tagCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    blogPosts.forEach((post) => {
-      post.tags.forEach((tag) => {
-        counts[tag] = (counts[tag] || 0) + 1;
-      });
-    });
-    return counts;
-  }, []);
-
-  const sortedTags = useMemo(() => {
-    return Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]);
-  }, [tagCounts]);
-
-  const filteredTags = useMemo(() => {
-    if (!tagSearchQuery.trim()) return sortedTags;
-    return sortedTags.filter((t) => t.toLowerCase().includes(tagSearchQuery.toLowerCase()));
-  }, [sortedTags, tagSearchQuery]);
-
-  // Filter posts based on activeTag and searchQuery
-  const filteredPosts = useMemo(() => {
-    return blogPosts.filter((post) => {
-      const matchesTag =
-        activeTag === 'ALL' ||
-        post.tags.some((t) => slugify(t) === slugify(activeTag)) ||
-        slugify(post.category) === slugify(activeTag);
-
-      if (!matchesTag) return false;
-
-      if (!searchQuery.trim()) return true;
-
-      const query = searchQuery.toLowerCase();
-      const titleMatch = post.title.toLowerCase().includes(query);
-      const excerptMatch = post.excerpt.toLowerCase().includes(query);
-      const tagMatch = post.tags.some((t) => t.toLowerCase().includes(query));
-      const categoryMatch = post.category.toLowerCase().includes(query);
-
-      return titleMatch || excerptMatch || tagMatch || categoryMatch;
-    });
-  }, [activeTag, searchQuery]);
-
-  // Pagination
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE) || 1;
-  const currentDisplayPosts = useMemo(() => {
-    const start = (currentPage - 1) * POSTS_PER_PAGE;
-    return filteredPosts.slice(start, start + POSTS_PER_PAGE);
-  }, [filteredPosts, currentPage]);
-
-  const handleTagSelect = (tag: string) => {
-    if (tag === 'ALL') {
-      searchParams.delete('tag');
-    } else {
-      searchParams.set('tag', slugify(tag));
+/** Every tag and category, most used first, keyed by the slug used in ?tag=. */
+const topics = (() => {
+  const found = new Map<string, { slug: string; name: string; count: number }>();
+  for (const post of blogPosts) {
+    for (const [slug, name] of new Map([post.category, ...post.tags].map((name) => [slugify(name), name]))) {
+      const topic = found.get(slug);
+      if (topic) topic.count += 1;
+      else found.set(slug, { slug, name, count: 1 });
     }
-    setSearchParams(searchParams);
-    setCurrentPage(1);
-  };
+  }
+  return [...found.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+})();
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    setCurrentPage(1);
-  };
+function byMonth(posts: BlogPost[]) {
+  const months = new Map<string, BlogPost[]>();
+  for (const post of posts) {
+    const month = new Date(`${post.publishedAt}T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    months.set(month, [...(months.get(month) ?? []), post]);
+  }
+  return [...months];
+}
 
-  const clearSearch = () => {
-    setSearchQuery('');
-    setCurrentPage(1);
+export default function JournalPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tag = slugify(searchParams.get('tag') ?? '');
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(PAGE_SIZE);
+
+  const matches = useMemo(() => {
+    const words = query.trim().toLowerCase();
+    return blogPosts.filter((post) => {
+      const names = [post.category, ...post.tags];
+      if (tag && !names.some((name) => slugify(name) === tag)) return false;
+      return !words || [post.title, post.excerpt, ...names].some((text) => text.toLowerCase().includes(words));
+    });
+  }, [tag, query]);
+
+  const chooseTopic = (next: string) => {
+    setSearchParams(next ? { tag: next } : {});
+    setShown(PAGE_SIZE);
   };
 
   const articlesSchema = {
@@ -112,246 +73,58 @@ const JournalPage: React.FC = () => {
   };
 
   return (
-    <PageTransition>
+    <>
       <SEOHead page="blogs" image="/images/og/blogs.jpg" jsonLd={articlesSchema} />
-      <main className="min-h-screen bg-[var(--bg)] text-[var(--fg-body)] selection:bg-[#2F5BFF] selection:text-white">
-        <StandaloneNav />
-
-        {/* Hero Section */}
-        <div className="hn-frame pt-32 pb-8">
-          <div className="border-b border-[var(--line)] pb-8">
-            <div className="flex flex-col gap-3">
-              <span className="hn-blog-eyebrow">
-                {blogPosts.length} field notes, newest first
-              </span>
-              <h1 className="hn-blog-title">
-                Field notes from production work.
-              </h1>
-              <p className="mt-4 max-w-2xl text-lg text-[var(--fg-2)] sm:text-xl leading-relaxed">
-                Agents, RAG, automation, security, and what it takes to run AI in production.
-              </p>
-            </div>
-
-            {/* Top Search Input */}
-            <div className="relative mt-8 max-w-xl">
-              <label htmlFor="search-articles" className="sr-only">
-                Search articles
-              </label>
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                <Search className="h-4 w-4 text-[var(--fg-3)]" />
-              </div>
-              <input
-                id="search-articles"
-                type="text"
-                value={searchQuery}
-                onChange={handleSearchChange}
-                placeholder="Search articles by title, topic, or keyword..."
-                className="block w-full rounded-xl border border-[var(--line)] bg-[var(--tint)] py-3 pr-10 pl-10 text-sm text-[var(--fg-body)] placeholder-[var(--fg-3)] transition-all focus:border-[#2F5BFF] focus:bg-[var(--tint)] focus:ring-1 focus:ring-[#2F5BFF] focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  aria-label="Clear search query"
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--fg-3)] hover:text-[var(--fg-body)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+      <PageShell closing={<Closing heading="Stuck on one of these in real life?" line="Tell me what it is, what it should do, and what it does instead." />}>
+        <section className="journal-hero wrap">
+          <h1 className="page-title">Field notes from production work.</h1>
+          <div className="journal-tools">
+            <label className="search">
+              <span>Search {blogPosts.length} notes</span>
+              <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setShown(PAGE_SIZE); }} />
+            </label>
+            <div className="topics" role="group" aria-label="Filter by topic">
+              <button type="button" aria-pressed={!tag} onClick={() => chooseTopic('')}>Everything</button>
+              {topics.slice(0, TOP_TOPICS).map((topic) => (
+                <button key={topic.slug} type="button" aria-pressed={tag === topic.slug} onClick={() => chooseTopic(topic.slug)}>{topic.name}</button>
+              ))}
+              <select aria-label="More topics" value={topics.slice(TOP_TOPICS).some((topic) => topic.slug === tag) ? tag : ''} onChange={(event) => chooseTopic(event.target.value)}>
+                <option value="">More topics</option>
+                {topics.slice(TOP_TOPICS).map((topic) => <option key={topic.slug} value={topic.slug}>{topic.name} ({topic.count})</option>)}
+              </select>
             </div>
           </div>
+        </section>
 
-          {/* Main 2-Column Layout: Compact Scrollable Sidebar + Articles */}
-          <div className="mt-10 flex flex-col lg:flex-row lg:gap-12">
-            {/* Compact Static Sidebar Container with Internal Scrollable List */}
-            <aside className="mb-8 w-full shrink-0 lg:mb-0 lg:w-72">
-              <div className="sticky top-28 rounded-[22px] bg-[var(--tint)] p-5">
-                {/* Header */}
-                <div className="mb-3 flex items-center justify-between border-b border-[var(--line)] pb-3">
-                  <h2 className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[var(--fg-3)] uppercase">
-                    Filter by topic
-                  </h2>
-                  {activeTag !== 'ALL' && (
-                    <button
-                      onClick={() => handleTagSelect('ALL')}
-                      className="font-mono text-xs text-[var(--accent-text)] hover:underline"
-                    >
-                      Reset
-                    </button>
-                  )}
-                </div>
-
-                {/* Quick Filter Search inside Sidebar */}
-                {sortedTags.length > 8 && (
-                  <div className="mb-3">
-                    <input
-                      type="text"
-                      value={tagSearchQuery}
-                      onChange={(e) => setTagSearchQuery(e.target.value)}
-                      placeholder="Quick filter topics..."
-                      className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--fg-body)] placeholder-[var(--fg-3)] focus:border-[#2F5BFF] focus:outline-none font-mono"
-                    />
-                  </div>
-                )}
-
-                {/* All Writing Button */}
-                <button
-                  onClick={() => handleTagSelect('ALL')}
-                  className={`mb-2 flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition-colors w-full text-left font-mono ${
-                    activeTag === 'ALL'
-                      ? 'bg-[var(--fg)] text-[var(--bg)]'
-                      : 'text-[var(--fg-2)] hover:bg-[var(--hover)] hover:text-[var(--fg)] border border-transparent'
-                  }`}
-                >
-                  <span>All Writing</span>
-                  <span className={`text-[11px] font-mono ${activeTag === 'ALL' ? 'text-white' : 'text-[var(--fg-3)]'}`}>
-                    {blogPosts.length}
-                  </span>
-                </button>
-
-                {/* Fixed Max-Height Scrollable Tag List */}
-                <div className="max-h-[320px] overflow-y-auto pr-1.5 space-y-1 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
-                  {filteredTags.length === 0 ? (
-                    <div className="py-4 text-center text-xs text-[var(--fg-3)] font-mono">
-                      No matching topics
-                    </div>
-                  ) : (
-                    filteredTags.map((tag) => {
-                      const isSelected = slugify(activeTag) === slugify(tag);
-                      return (
-                        <button
-                          key={tag}
-                          onClick={() => handleTagSelect(tag)}
-                          className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition-colors w-full text-left font-mono ${
-                            isSelected
-                              ? 'bg-[var(--fg)] text-[var(--bg)]'
-                              : 'text-[var(--fg-2)] hover:bg-[var(--hover)] hover:text-[var(--fg)] border border-transparent'
-                          }`}
-                        >
-                          <span className="truncate">{tag}</span>
-                          <span className={`ml-2 text-[11px] font-mono shrink-0 ${isSelected ? 'text-[var(--bg)]' : 'text-[var(--fg-3)]'}`}>
-                            {tagCounts[tag]}
-                          </span>
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
-
-                {/* Active Filter Footer inside sidebar */}
-                {activeTag !== 'ALL' && (
-                  <div className="mt-3 pt-3 border-t border-[var(--line)] flex items-center justify-between text-[11px] font-mono text-[var(--fg-3)]">
-                    <span>Active: <strong className="text-[var(--accent-text)]">{activeTag}</strong></span>
-                    <button onClick={() => handleTagSelect('ALL')} className="hover:text-[var(--fg)] underline">
-                      Clear
-                    </button>
-                  </div>
-                )}
-              </div>
-            </aside>
-
-            {/* Articles List */}
-            <div className="flex-1 min-w-0">
-              {filteredPosts.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[var(--line)] p-16 text-center bg-[var(--tint)]">
-                  <p className="text-base text-[var(--fg-3)]">
-                    No articles found matching &ldquo;{searchQuery}&rdquo; {activeTag !== 'ALL' && `under ${activeTag}`}.
-                  </p>
-                  <button
-                    onClick={() => {
-                      clearSearch();
-                      handleTagSelect('ALL');
-                    }}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--tint)] px-4 py-2 text-xs font-medium text-[var(--fg)] transition hover:bg-[var(--hover)]"
-                  >
-                    Reset all filters
-                  </button>
-                </div>
-              ) : (
-                <div className="divide-y divide-[var(--line)]">
-                  {currentDisplayPosts.map((post) => (
-                    <article key={post.id} className="hn-blog-row py-8 group">
-                      <div className="space-y-3.5">
-                        {/* Meta: Date & Read Time */}
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--fg-3)] font-mono">
-                          <span className="hn-note-no">{noteLabel(post.slug)}</span>
-                          {post.slug === blogPosts[0].slug && <span className="hn-note-latest">Latest</span>}
-                          <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-                          <span>{post.readTime}</span>
-                          <span className="uppercase tracking-wider">{post.category}</span>
-                        </div>
-
-                        {/* Title */}
-                        <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)] transition-colors group-hover:text-[var(--accent-text)] sm:text-3xl leading-snug">
-                          <Link to={`/blogs/${post.slug}`}>
-                            {post.title}
-                          </Link>
-                        </h2>
-
-                        {/* Topic Pills */}
-                        <div className="flex flex-wrap gap-2 pt-0.5">
-                          {post.tags.map((tag) => (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() => handleTagSelect(tag)}
-                              className="rounded-full bg-[var(--tint)] px-2.5 py-1 text-xs font-mono text-[var(--fg-2)] transition hover:text-[var(--accent-text)]"
-                            >
-                              {tag}
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* Excerpt */}
-                        <p className="text-base leading-relaxed text-[var(--fg-2)] line-clamp-3">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-
-              {/* Pagination Controls */}
-              {totalPages > 1 && (
-                <div className="mt-12 flex items-center justify-between border-t border-[var(--line)] pt-6">
-                  <button
-                    disabled={currentPage === 1}
-                    onClick={() => {
-                      setCurrentPage((prev) => Math.max(prev - 1, 1));
-                      window.scrollTo({ top: 150, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--tint)] px-4 py-2 text-xs font-mono font-medium text-[var(--fg-body)] transition hover:bg-[var(--hover)] disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Previous
-                  </button>
-
-                  <span className="font-mono text-xs text-[var(--fg-3)]">
-                    Page {currentPage} of {totalPages}
-                  </span>
-
-                  <button
-                    disabled={currentPage === totalPages}
-                    onClick={() => {
-                      setCurrentPage((prev) => Math.min(prev + 1, totalPages));
-                      window.scrollTo({ top: 150, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--tint)] px-4 py-2 text-xs font-mono font-medium text-[var(--fg-body)] transition hover:bg-[var(--hover)] disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+        <section className="journal wrap" aria-label="Field notes">
+          <p className="visually-hidden" role="status">{matches.length} notes</p>
+          {byMonth(matches.slice(0, shown)).map(([month, posts]) => (
+            <div key={month} className="journal-month">
+              <h2>{month}</h2>
+              <ul>
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link to={`/blogs/${post.slug}`}>
+                      <h3>{post.title}</h3>
+                      <p>{post.excerpt}</p>
+                      <p className="journal-meta"><span>{noteLabel(post.slug)}</span><span>{post.category}</span><span>{post.readTime}</span></p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        </div>
-
-        <SiteFooter />
-      </main>
-    </PageTransition>
+          ))}
+          {matches.length === 0 && (
+            <div className="journal-empty">
+              <p>Nothing matches{query && ` "${query}"`}.</p>
+              <button type="button" className="more" onClick={() => { setQuery(''); chooseTopic(''); }}>Show everything</button>
+            </div>
+          )}
+          {matches.length > shown && (
+            <button type="button" className="btn" onClick={() => setShown((count) => count + PAGE_SIZE)}>Show {Math.min(PAGE_SIZE, matches.length - shown)} older notes</button>
+          )}
+        </section>
+      </PageShell>
+    </>
   );
-};
-
-export default JournalPage;
+}

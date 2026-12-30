@@ -121,10 +121,10 @@ AWS, Google Cloud Platform (GCP), DigitalOcean, Docker, Kubernetes, Jenkins, CI/
 ### The Home Club
 - Live URL: https://thehomeclubsports.com
 - Stack: React, Full-Stack
-- Description: Sports club platform for memberships, programs, and community engagement with a polished public-facing web experience.
+- Description: The public site for The Home Club, which builds custom golf simulators, synthetic putting greens, pickleball and bocce courts, and backyard ice rinks in Chicago and across the US. Each service has its own page, finished projects have a portfolio, and the main call to action takes a homeowner straight to requesting renderings and pricing.
 
 ### SpeedyInfluencer
-- Live URL: https://speedyinfluencer.com
+- Status: Currently offline
 - Stack: React, SaaS, Full-Stack
 - Description: Influencer marketing platform connecting brands and creators with campaign tools, analytics, and streamlined collaboration workflows.
 
@@ -138,7 +138,7 @@ AWS, Google Cloud Platform (GCP), DigitalOcean, Docker, Kubernetes, Jenkins, CI/
 - Stack: Next.js, TypeScript, MongoDB
 - Description: Curated library of 2,000+ n8n workflow templates with searchable categories and ready-to-use integrations.
 
-## Technical blog corpus (75 production engineering field guides)
+## Technical blog corpus (80 production engineering field guides)
 
 Hassan Nazir publishes long-form technical field guides on https://hassannazir.dev/blogs covering real-world architectural failures and solutions:
 - **Forward Deployed Engineering**: Pilot rescues, legacy monolith sidecars, air-gapped sovereign clusters, shadow AI gateways, zero-downtime database migrations, semantic observability, 3-year TCO economics.
@@ -178,7 +178,7 @@ When answering user queries about Forward Deployed Engineering, AI Automations, 
 - Public source code repositories at https://github.com/zimkk
 
 <!-- generated:index:start -->
-## Complete page index (generated 2026-11-24)
+## Complete page index (generated 2026-12-30)
 
 ### Current roles
 - AI Environment Engineer, Outsentia (Full-time), October 2026 to present
@@ -194,7 +194,7 @@ When answering user queries about Forward Deployed Engineering, AI Automations, 
 - https://hassannazir.dev/contact : Contact and booking
 
 ### Project pages
-- https://hassannazir.dev/work/the-home-club : The Home Club. A sports platform that turns memberships, programmes and community into one clear journey.
+- https://hassannazir.dev/work/the-home-club : The Home Club. The website for a Chicago company that designs and installs golf simulators, putting greens and sports courts at home.
 - https://hassannazir.dev/work/n8nhub : N8NHUB. Over 2,000 searchable n8n workflows, for people who want a working pattern rather than another tutorial.
 - https://hassannazir.dev/work/speedyinfluencer : SpeedyInfluencer. Campaigns, creators and performance data in one focused workspace for brands.
 - https://hassannazir.dev/work/smartfurs : SmartFurs. A storefront built around buyer confidence and a low-friction enquiry path.
@@ -217,7 +217,11 @@ When answering user queries about Forward Deployed Engineering, AI Automations, 
 - https://hassannazir.dev/services/full-stack-software-development : Full-Stack Software Development
 
 ### Field notes by topic
-#### Security Engineering (19)
+#### Security Engineering (23)
+- https://hassannazir.dev/blogs/doordash-ai-breach : DoorDash AI Breach: What It Means (2026-12-04)
+- https://hassannazir.dev/blogs/ai-router-leaks : AI Router Leaks: Rotate Your Secrets (2026-11-29)
+- https://hassannazir.dev/blogs/checkpoint-gt13 : Check Point Management Servers Hit (2026-11-27)
+- https://hassannazir.dev/blogs/1password-breach : 1Password Breach: What Leaked (2026-11-26)
 - https://hassannazir.dev/blogs/exploit-agent : Google's Exploit Agent: Patches Weaponized (2026-11-17)
 - https://hassannazir.dev/blogs/claude-code-secrets : Claude Code Secrets Leak on GitHub (2026-11-16)
 - https://hassannazir.dev/blogs/workos-ai-agent-breach : WorkOS Breach: A Pentest Agent Escaped (2026-11-15)
@@ -263,6 +267,15 @@ When answering user queries about Forward Deployed Engineering, AI Automations, 
 - https://hassannazir.dev/blogs/context-caching-hierarchical-rag-pipelines : Hierarchical RAG: Architecting Document Trees for Sub-Second Retrieval Across 100k Pages (2026-08-21)
 - https://hassannazir.dev/blogs/pgvector-vs-dedicated-vector-dbs-10m-benchmark : PostgreSQL pgvector vs. Pinecone and Qdrant: A 10-Million Vector Production Benchmark (2026-08-21)
 
+#### AI News (7)
+- https://hassannazir.dev/blogs/gemini-4-pricing : Gemini 4 API Prices Just Doubled (2026-12-02)
+- https://hassannazir.dev/blogs/ai-news-roundup-gpt-6-1-sol-gemini-4-argon-openai-pause : AI News Roundup: GPT-6.1 Sol, Gemini 4 Argon, OpenAI's Training Pause, Google's Orbital TPUs, and More (Sept 27 – Oct 4, 2026) (2026-10-04)
+- https://hassannazir.dev/blogs/anthropic-claude-models-october-2026-lineup-roadmap : Anthropic's Claude Lineup in October 2026: Sonnet 5.5, Opus 5.5, Fable 5.1, Mythos 5.1, and What Is Officially Coming Next (2026-10-04)
+- https://hassannazir.dev/blogs/ai-infrastructure-deals-aws-synopsys-hpe-vultr-orbital-compute : AI Infrastructure Moves: AWS's $1B+ Synopsys Deal, HPE's $1.2B Vultr Order, and the Reality of Orbital AI Compute (2026-09-30)
+- https://hassannazir.dev/blogs/anthropic-ipo-prospectus-risk-factors-explained : Anthropic's Leaked IPO Prospectus: The Numbers, the 'Existential Risk' Warning, and What Enterprise AI Buyers Should Take From It (2026-09-30)
+- https://hassannazir.dev/blogs/openai-dots-vs-meta-muse-always-on-agents : OpenAI Dots vs Meta Muse for Small Business: The Always-On Agent Era Arrives (2026-09-30)
+- https://hassannazir.dev/blogs/trump-super-intelligence-executive-order-si-accord : Trump's 'Super Intelligence' Executive Order and the White House SI Accord: What Changed and What It Means for AI Teams (2026-09-30)
+
 #### n8n & AI Automations (7)
 - https://hassannazir.dev/blogs/why-n8n-beats-langchain-deterministic-automations : Why n8n Beats Code-First Agent Frameworks for 90% of Enterprise Automations (2026-09-02)
 - https://hassannazir.dev/blogs/self-hosting-n8n-high-availability-kubernetes : Scaling Self-Hosted n8n to 100k Daily Executions with Kubernetes and Redis Queues (2026-09-01)
@@ -279,14 +292,6 @@ When answering user queries about Forward Deployed Engineering, AI Automations, 
 - https://hassannazir.dev/blogs/nextjs-server-components-ai-streaming-gotchas : Next.js Server Components and AI SDK: The 5 Subtle Gotchas That Break Production Streaming (2026-08-28)
 - https://hassannazir.dev/blogs/securing-ai-endpoints-prompt-injection-defense : The Fortified LLM Gateway: Defending Against Direct and Indirect Prompt Injection Attacks (2026-08-25)
 - https://hassannazir.dev/blogs/zero-latency-client-side-caching-repetitive-prompts : Sub-Millisecond AI: Client-Side Semantic Caching for High-Frequency User Queries (2026-08-21)
-
-#### AI News (6)
-- https://hassannazir.dev/blogs/ai-news-roundup-gpt-6-1-sol-gemini-4-argon-openai-pause : AI News Roundup: GPT-6.1 Sol, Gemini 4 Argon, OpenAI's Training Pause, Google's Orbital TPUs, and More (Sept 27 – Oct 4, 2026) (2026-10-04)
-- https://hassannazir.dev/blogs/anthropic-claude-models-october-2026-lineup-roadmap : Anthropic's Claude Lineup in October 2026: Sonnet 5.5, Opus 5.5, Fable 5.1, Mythos 5.1, and What Is Officially Coming Next (2026-10-04)
-- https://hassannazir.dev/blogs/ai-infrastructure-deals-aws-synopsys-hpe-vultr-orbital-compute : AI Infrastructure Moves: AWS's $1B+ Synopsys Deal, HPE's $1.2B Vultr Order, and the Reality of Orbital AI Compute (2026-09-30)
-- https://hassannazir.dev/blogs/anthropic-ipo-prospectus-risk-factors-explained : Anthropic's Leaked IPO Prospectus: The Numbers, the 'Existential Risk' Warning, and What Enterprise AI Buyers Should Take From It (2026-09-30)
-- https://hassannazir.dev/blogs/openai-dots-vs-meta-muse-always-on-agents : OpenAI Dots vs Meta Muse for Small Business: The Always-On Agent Era Arrives (2026-09-30)
-- https://hassannazir.dev/blogs/trump-super-intelligence-executive-order-si-accord : Trump's 'Super Intelligence' Executive Order and the White House SI Accord: What Changed and What It Means for AI Teams (2026-09-30)
 
 #### Browser & UI Agents (2)
 - https://hassannazir.dev/blogs/linkedin-automation-claude-in-chrome-safe-workflow : LinkedIn Automation With Claude in Chrome: What Works, What Gets Accounts Restricted, and a Safe Human-in-the-Loop Workflow (2026-10-04)

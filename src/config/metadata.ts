@@ -7,7 +7,7 @@ export const siteConfig = {
   ogImage: 'https://hassannazir.dev/images/profile.png',
   location: 'Dubai, UAE / Islamabad, PK (Available for US & Global Remote Engagements)',
   email: 'hassannazir955@gmail.com',
-  lastUpdated: '2026-11-09',
+  lastUpdated: '2026-12-30',
   links: {
     github: 'https://github.com/zimkk',
     linkedin: 'https://linkedin.com/in/hassannazirrr',
@@ -31,11 +31,11 @@ export const defaultMetadata = {
 export const pageMetadata = {
   home: {
     title: 'Forward Deployed Engineer & AI Automation | Hassan Nazir',
-    description: 'Specialized engineering services: Forward Deployed Engineering, AI Automations, Full-Stack Software Development, Autonomous AI Agents, RAG architectures, and n8n workflows.',
+    description: 'Forward deployed engineer building AI automation, AI agents, RAG and full-stack software inside your team. Remote, for US, UK and EU companies.',
   },
   blogs: {
     title: 'Applied AI & Software Engineering Blogs | Hassan Nazir',
-    description: 'Technical blogs, deep dives, and production architectures on AI automations, agentic AI, LLM systems, computer vision models, Zero Trust architecture, and full-stack software engineering.',
+    description: 'Field notes from production work on applied AI, AI agents, RAG, automation, LLM systems, security and full-stack software engineering.',
   },
 } as const;
 
@@ -50,7 +50,7 @@ export const structuredData = {
     '@id': personId,
     name: siteConfig.name,
     alternateName: ['Hassan Nazir', 'zimkk'],
-    jobTitle: 'Forward Deployed Engineer & Full-Stack AI Architect',
+    jobTitle: 'Forward Deployed Engineer and Full-Stack AI Architect',
     worksFor: [
       { '@type': 'Organization', name: 'Outsentia', description: 'AI Environment Engineer, full-time since October 2026' },
       { '@type': 'Organization', name: 'Anthology', description: 'ML Researcher (part-time contract) since October 2026: inference optimization, GPU kernels, frontier LLM research' },
@@ -61,17 +61,9 @@ export const structuredData = {
     image: siteConfig.ogImage,
     email: `mailto:${siteConfig.email}`,
     nationality: { '@type': 'Country', name: 'Pakistan' },
-    homeLocation: {
-      '@type': 'Place',
-      name: siteConfig.location,
-      address: { '@type': 'PostalAddress', addressLocality: 'Dubai, UAE & Islamabad', addressCountry: 'PK' },
-    },
-    areaServed: [
-      { '@type': 'Country', name: 'United States', identifier: 'US' },
-      { '@type': 'Place', name: 'North America' },
-      { '@type': 'Country', name: 'United Kingdom', identifier: 'GB' },
-      { '@type': 'Place', name: 'European Union' },
-      { '@type': 'Place', name: 'Worldwide' },
+    homeLocation: [
+      { '@type': 'Place', name: 'Islamabad, Pakistan', address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' } },
+      { '@type': 'Place', name: 'Dubai, United Arab Emirates', address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' } },
     ],
     knowsLanguage: ['English', 'Urdu'],
     knowsAbout: [
@@ -152,7 +144,7 @@ export const structuredData = {
   },
   service: {
     '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
+    '@type': 'Service',
     '@id': `${siteConfig.url}/#engineering-services`,
     name: 'Forward Deployed Engineering, AI Automations & Software Development Services',
     description: 'Embedded technical delivery, AI automations, full-stack software development, AI agent development, RAG systems, and production software engineering for US and global companies.',

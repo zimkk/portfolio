@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
 import SEOHead from '../components/ui/SEOHead';
-import { SiteFooter, SiteNav } from '../components/hn/chrome';
-import { useBooking } from '../components/hn/hooks';
-import { BrokenCable } from '../components/hn/graphics/glyphs';
+import { Link } from 'react-router-dom';
+import { PageShell } from '../components/site/chrome';
+import { MoreLink } from '../components/site/sections';
+import Swatch from '../components/weave/Swatch';
 
 // witty-404: a Cloudflare Worker that writes a different excuse for every missing page.
 const API = 'https://witty-404.zimkk.workers.dev';
@@ -33,7 +33,6 @@ const FALLBACK: Joke = {
 };
 
 export default function NotFoundPage() {
-  const { openBooking, prefetch, modal } = useBooking();
   const [joke, setJoke] = useState<Joke | null>(null);
   const [visibleLogs, setVisibleLogs] = useState<string[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -69,30 +68,23 @@ export default function NotFoundPage() {
   return (
     <>
       <SEOHead title="Page not found | Hassan Nazir" description="This page does not exist or has moved." noindex />
-      <div className="hn">
-        <SiteNav onBook={openBooking} onPrefetch={prefetch} />
-        <main className="hn-404">
-          <div className="hn-frame hn-404-grid">
-            <div>
-              <span className="hn-404-code hn-mono">HTTP 404</span>
-              <h1>{joke ? joke.title.replace(/\n/g, ' ') : 'Diagnosing the situation'}</h1>
-              {subtitle && <p className="hn-lede">{subtitle}</p>}
-              <div className="hn-404-term" aria-label="Diagnostic output">
-                {visibleLogs.map((line, index) => <p key={index}>{line}</p>)}
-                {(!joke || visibleLogs.length < joke.logs.length) && <span className="hn-cursor">▊</span>}
-              </div>
-              <div className="hn-404-actions">
-                <a href="/" className="hn-btn hn-btn-primary"><ArrowLeft size={16} /> Back to the start</a>
-                <a href="/blogs" className="hn-link">Read things that exist<ChevronRight size={16} /></a>
-              </div>
-              {joke && <p className="hn-mono" style={{ marginTop: 26, color: 'var(--fg-3)' }}>{joke.footnote} · joke {joke.id}</p>}
+      <PageShell>
+        <section className="missing wrap">
+          <div>
+            <h1 className="page-title">{joke ? joke.title.replace(/\n/g, ' ') : 'Looking for that page.'}</h1>
+            {subtitle && <p className="lede">{subtitle}</p>}
+            <pre className="missing-log" aria-label="Diagnostic output">{visibleLogs.join('\n')}</pre>
+            <div className="actions">
+              <Link to="/" className="btn">Back to the start</Link>
+              <MoreLink to="/blogs">Read things that exist</MoreLink>
             </div>
-            <div className="hn-404-art"><BrokenCable /></div>
           </div>
-        </main>
-        <SiteFooter />
-      </div>
-      {modal}
+          <figure className="project-cloth">
+            <Swatch slug="witty-404" pitch={9} className="is-pinked" />
+            <figcaption>404. There was a page here. {joke?.footnote && `${joke.footnote}.`}</figcaption>
+          </figure>
+        </section>
+      </PageShell>
     </>
   );
 }

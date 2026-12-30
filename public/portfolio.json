@@ -3,7 +3,7 @@
   "@type": "ProfilePage",
   "@id": "https://hassannazir.dev/#profile",
   "url": "https://hassannazir.dev",
-  "dateModified": "2026-11-24",
+  "dateModified": "2026-12-30",
   "mainEntity": {
     "@type": "Person",
     "@id": "https://hassannazir.dev/#hassan-nazir",
@@ -84,7 +84,7 @@
       "@type": "CreativeWork",
       "name": "The Home Club",
       "url": "https://hassannazir.dev/work/the-home-club",
-      "description": "A public-facing sports platform. Memberships, programmes and community activity live in one journey instead of three disconnected tools, so a visitor can go from browsing to joining without being bounced around.",
+      "description": "The public site for The Home Club, which builds custom golf simulators, synthetic putting greens, pickleball and bocce courts, and backyard ice rinks in Chicago and across the US. Each service has its own page, finished projects have a portfolio, and the main call to action takes a homeowner straight to requesting renderings and pricing.",
       "keywords": "Next.js, TypeScript, React, Full stack",
       "author": {
         "@id": "https://hassannazir.dev/#hassan-nazir"
@@ -92,7 +92,7 @@
       "sameAs": "https://thehomeclubsports.com"
     },
     {
-      "@type": "CreativeWork",
+      "@type": "SoftwareSourceCode",
       "name": "N8NHUB",
       "url": "https://hassannazir.dev/work/n8nhub",
       "description": "A searchable library of more than 2,000 n8n workflows. Each one is categorised and documented, so a builder can find a pattern that already works, read how it fits together, and adapt it instead of starting from a blank canvas.",
@@ -111,8 +111,7 @@
       "keywords": "SaaS, Custom APIs, Full stack",
       "author": {
         "@id": "https://hassannazir.dev/#hassan-nazir"
-      },
-      "sameAs": "https://speedyinfluencer.com"
+      }
     },
     {
       "@type": "CreativeWork",
@@ -237,6 +236,51 @@
     }
   ],
   "subjectOf": [
+    {
+      "@type": "BlogPosting",
+      "headline": "DoorDash AI Breach: What It Means",
+      "url": "https://hassannazir.dev/blogs/doordash-ai-breach",
+      "datePublished": "2026-12-04",
+      "author": {
+        "@id": "https://hassannazir.dev/#hassan-nazir"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Gemini 4 API Prices Just Doubled",
+      "url": "https://hassannazir.dev/blogs/gemini-4-pricing",
+      "datePublished": "2026-12-02",
+      "author": {
+        "@id": "https://hassannazir.dev/#hassan-nazir"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "AI Router Leaks: Rotate Your Secrets",
+      "url": "https://hassannazir.dev/blogs/ai-router-leaks",
+      "datePublished": "2026-11-29",
+      "author": {
+        "@id": "https://hassannazir.dev/#hassan-nazir"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Check Point Management Servers Hit",
+      "url": "https://hassannazir.dev/blogs/checkpoint-gt13",
+      "datePublished": "2026-11-27",
+      "author": {
+        "@id": "https://hassannazir.dev/#hassan-nazir"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "1Password Breach: What Leaked",
+      "url": "https://hassannazir.dev/blogs/1password-breach",
+      "datePublished": "2026-11-26",
+      "author": {
+        "@id": "https://hassannazir.dev/#hassan-nazir"
+      }
+    },
     {
       "@type": "BlogPosting",
       "headline": "Google's Exploit Agent: Patches Weaponized",
